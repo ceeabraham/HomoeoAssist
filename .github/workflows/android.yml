@@ -24,10 +24,11 @@ jobs:
           java-version: "17"
           cache: gradle
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          android-sdk: "35"
-          build-tools: "35.0.0"
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          accept-android-sdk-licenses: "true"
+          log-accepted-android-sdk-licenses: "false"
       - name: Build, test and lint
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --no-daemon
       - name: Upload debug APK
