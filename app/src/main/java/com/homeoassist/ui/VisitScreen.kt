@@ -25,6 +25,7 @@ import com.homeoassist.ai.RemedySafetyInfo
 import com.homeoassist.ai.SafetyEngine
 import com.homeoassist.data.entity.PatientEntity
 import com.homeoassist.data.repository.FollowUpInput
+import com.homeoassist.data.repository.PrescriptionGrouper
 import com.homeoassist.data.repository.PrescriptionInput
 import com.homeoassist.data.repository.VisitInput
 import com.homeoassist.viewmodel.ClinicViewModel
@@ -95,73 +96,28 @@ fun VisitScreen(
 
             SectionTitle("Prescriptions")
             prescriptions.forEachIndexed { index, prescription ->
-                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        LabeledField(
-                            label = "Remedy",
-                            value = prescription.remedyName,
-                            onValueChange = { value ->
-                                prescriptions = prescriptions.mapIndexed { i, item ->
-                                    if (i == index) item.copy(remedyName = value) else item
-                                }
-                            },
-                            singleLine = true
-                        )
-                        LabeledField(
-                            label = "Potency",
-                            value = prescription.potency,
-                            onValueChange = { value ->
-                                prescriptions = prescriptions.mapIndexed { i, item ->
-                                    if (i == index) item.copy(potency = value) else item
-                                }
-                            },
-                            singleLine = true
-                        )
-                        LabeledField(
-                            label = "Timing",
-                            value = prescription.timing,
-                            onValueChange = { value ->
-                                prescriptions = prescriptions.mapIndexed { i, item ->
-                                    if (i == index) item.copy(timing = value) else item
-                                }
-                            },
-                            singleLine = true
-                        )
-                        LabeledField(
-                            label = "Duration days",
-                            value = prescription.durationDays.toString(),
-                            onValueChange = { value ->
-                                prescriptions = prescriptions.mapIndexed { i, item ->
-                                    if (i == index) item.copy(durationDays = value.toIntOrNull() ?: 1) else item
-                                }
-                            },
-                            singleLine = true
-                        )
-                        LabeledField(
-                            label = "Remarks",
-                            value = prescription.remarks,
-                            onValueChange = { value ->
-                                prescriptions = prescriptions.mapIndexed { i, item ->
-                                    if (i == index) item.copy(remarks = value) else item
-                                }
-                            }
-                        )
-                        if (prescriptions.size > 1) {
-                            OutlinedButton(
-                                onClick = { prescriptions = prescriptions.filterIndexed { i, _ -> i != index } },
-                                modifier = Modifier.padding(top = 8.dp)
-                            ) {
-                                Text("Remove remedy")
-                            }
+                PrescriptionEditorRow(
+                    prescription = prescription,
+                    onChange = { updated ->
+                        prescriptions = prescriptions.mapIndexed { i, item ->
+                            if (i == index) updated else item
                         }
-                    }
-                }
+                    },
+                    onRemove = if (prescriptions.size > 1) {
+                        { prescriptions = prescriptions.filterIndexed { i, _ -> i != index } }
+                    } else null
+                )
             }
             OutlinedButton(
                 onClick = { prescriptions = prescriptions + PrescriptionInput() },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
             ) {
                 Text("Add remedy")
+            }
+
+            SectionTitle("Grouped prescription")
+            PrescriptionGrouper.group(prescriptions).forEach { group ->
+                Text("${group.timing} — ${group.administration}: ${group.remedies.joinToString(", ")}")
             }
 
             SectionTitle("Follow-up")

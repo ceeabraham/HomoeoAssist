@@ -36,6 +36,11 @@ Offline-first homeopathic clinical management system for Android.
 - Potency advisor with age, sensitivity, acute/chronic, past response and pathology-depth suggestions.
 - Additional pregnancy and duplicate-potency safety warnings.
 
+## Phase 7
+
+- Dashboard today's patients, follow-ups and income.
+- Prescription builder potency, administration, timing, duration and repeat options with auto-grouped output.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.

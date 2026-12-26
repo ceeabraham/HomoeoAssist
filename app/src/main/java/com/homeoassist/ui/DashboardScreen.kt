@@ -12,11 +12,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.homeoassist.data.repository.TodayStats
 import com.homeoassist.viewmodel.ClinicViewModel
+import java.util.Locale
 
 @Composable
 fun DashboardScreen(
@@ -34,6 +40,12 @@ fun DashboardScreen(
 ) {
     val patients by viewModel.patients.collectAsState()
     val remedies by viewModel.remedies.collectAsState()
+    var todayStats by remember { mutableStateOf<TodayStats?>(null) }
+
+    LaunchedEffect(Unit) {
+        todayStats = viewModel.buildTodayStats()
+    }
+
     AppScaffold(title = "HomoeoAssist") { modifier ->
         Column(
             modifier = modifier
@@ -41,9 +53,20 @@ fun DashboardScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Text("Clinic overview", style = MaterialTheme.typography.headlineSmall)
+            todayStats?.let { stats ->
+                Row(modifier = Modifier.padding(vertical = 8.dp)) {
+                    StatCard(modifier = Modifier.weight(1f), label = "Patients today", value = stats.patientsSeen.toString())
+                    StatCard(modifier = Modifier.weight(1f), label = "Follow-ups today", value = stats.followUps.toString())
+                    StatCard(
+                        modifier = Modifier.weight(1f),
+                        label = "Income today",
+                        value = String.format(Locale.US, "₹%.0f", stats.income)
+                    )
+                }
+            }
             Row(modifier = Modifier.padding(vertical = 16.dp)) {
-                StatCard(modifier = Modifier.weight(1f), label = "Patients", value = patients.size)
-                StatCard(modifier = Modifier.weight(1f), label = "Remedies", value = remedies.size)
+                StatCard(modifier = Modifier.weight(1f), label = "Patients", value = patients.size.toString())
+                StatCard(modifier = Modifier.weight(1f), label = "Remedies", value = remedies.size.toString())
             }
             SectionTitle("Quick actions")
             Button(onClick = onAddPatient, modifier = Modifier.fillMaxWidth()) {
@@ -86,10 +109,10 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun StatCard(modifier: Modifier = Modifier, label: String, value: Int) {
+private fun StatCard(modifier: Modifier = Modifier, label: String, value: String) {
     Card(modifier = modifier.padding(4.dp)) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(value.toString(), style = MaterialTheme.typography.headlineMedium)
+            Text(value, style = MaterialTheme.typography.headlineMedium)
             Text(label, style = MaterialTheme.typography.bodyMedium)
         }
     }
