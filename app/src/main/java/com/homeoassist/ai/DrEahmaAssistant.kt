@@ -208,7 +208,7 @@ class DrEahmaAssistant @Inject constructor(
             throw error
         } catch (error: Exception) {
             Log.e(TAG, "Offline repertory request failed", error)
-            return withDisclaimer("The offline repertory could not be opened on this device. Your clinical records were not changed. Please try again.")
+            return withDisclaimer("The offline repertory request could not be completed on this device. Your clinical records were not changed. Please try again.")
         }
         if (result.options.isEmpty()) {
             return withDisclaimer("No matching repertory rubrics were found. Try a shorter symptom description, such as headache, cough, fever, anxiety or skin rash.")

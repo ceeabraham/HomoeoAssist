@@ -77,7 +77,7 @@ object RemedySeed {
             followsWell = "Sulphur", duration = "Long", miasm = "Syphilitic, Tubercular", thermals = "Hot"
         ),
         r(
-            "Aconitum", aliases = "Acon", keyNotes = "Traditional keynotes include sudden fear and acute fever after exposure to cold dry wind.",
+            "Aconitum", aliases = "Acon, Aconite, Aconitum napellus", keyNotes = "Traditional keynotes include sudden fear and acute fever after exposure to cold dry wind.",
             complementary = "Belladonna", antidotes = "Camphor, Coffee", followsWell = "Belladonna", duration = "Short", miasm = "Psoric", thermals = "Hot"
         ),
         r(

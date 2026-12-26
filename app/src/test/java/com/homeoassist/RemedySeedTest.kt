@@ -7,6 +7,12 @@ import org.junit.Test
 
 class RemedySeedTest {
     @Test
+    fun aconiteAliasIsAvailable() {
+        val aconitum = RemedySeed.items.first { it.name == "Aconitum" }
+        assertTrue(aconitum.aliases.split(',').any { it.trim().equals("Aconite", ignoreCase = true) })
+    }
+
+    @Test
     fun seedHasUniqueNamesAndRelationshipDetails() {
         val names = RemedySeed.items.map { it.name.lowercase() }
         assertEquals(names.size, names.distinct().size)

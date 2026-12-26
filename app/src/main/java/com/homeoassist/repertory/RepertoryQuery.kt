@@ -82,6 +82,7 @@ object RepertoryQuery {
         .flatMap { token ->
             tamilSynonyms[token] ?: englishSynonyms[token] ?: listOf(token)
         }
+        .filter { term -> term.all { character -> character in 'a'..'z' || character in '0'..'9' } }
         .distinct()
         .take(12)
 

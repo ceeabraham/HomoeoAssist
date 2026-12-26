@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.InputStream
 import java.util.zip.GZIPInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,7 +54,10 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
     private fun openDatabase(): SQLiteDatabase {
         val directory = appContext.getDir(DATABASE_DIRECTORY, Context.MODE_PRIVATE)
         val databaseFile = File(directory, DATABASE_FILE_NAME)
-        if (!databaseFile.exists()) {
+        if (!databaseFile.exists() || databaseFile.length() == 0L) {
+            if (databaseFile.exists() && !databaseFile.delete()) {
+                throw IllegalStateException("The empty offline repertory cache could not be replaced")
+            }
             installDatabase(databaseFile)
         }
         return try {
@@ -70,10 +74,11 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
     private fun installDatabase(databaseFile: File) {
         val temporaryFile = File(databaseFile.parentFile, "${databaseFile.name}.tmp")
         try {
-            appContext.assets.open(DATABASE_ASSET).use { assetInput ->
-                GZIPInputStream(assetInput).use { input ->
-                    temporaryFile.outputStream().use { output -> input.copyTo(output) }
-                }
+            openDatabaseAsset().use { input ->
+                temporaryFile.outputStream().use { output -> input.copyTo(output) }
+            }
+            if (temporaryFile.length() == 0L) {
+                throw IllegalStateException("The offline repertory asset was empty")
             }
             if (!temporaryFile.renameTo(databaseFile)) {
                 if (!databaseFile.exists() || databaseFile.length() == 0L) {
@@ -87,6 +92,33 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
                 temporaryFile.delete()
             }
         }
+    }
+
+    private fun openDatabaseAsset(): InputStream {
+        var lastError: Exception? = null
+        for (assetName in DATABASE_ASSET_CANDIDATES) {
+            val stream = try {
+                appContext.assets.open(assetName).buffered()
+            } catch (error: Exception) {
+                lastError = error
+                continue
+            }
+            try {
+                stream.mark(2)
+                val first = stream.read()
+                val second = stream.read()
+                stream.reset()
+                return if (first == 0x1f && second == 0x8b) {
+                    GZIPInputStream(stream)
+                } else {
+                    stream
+                }
+            } catch (error: Exception) {
+                runCatching { stream.close() }
+                throw IllegalStateException("The offline repertory asset $assetName could not be read", error)
+            }
+        }
+        throw IllegalStateException("No compatible offline repertory asset was found", lastError)
     }
 
     private fun loadSources(db: SQLiteDatabase): List<RepertorySource> {
@@ -194,6 +226,11 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
         const val DATABASE_DIRECTORY = "repertory"
         const val DATABASE_FILE_NAME = "repertory_offline_v1.db"
         const val DATABASE_ASSET = "repertory_offline.db.bin"
+        val DATABASE_ASSET_CANDIDATES = listOf(
+            DATABASE_ASSET,
+            "repertory_offline.db.gz",
+            "repertory_offline.db"
+        )
         const val CANDIDATES_PER_SOURCE = 4
         const val SPECIFIC_CANDIDATES_PER_TERM = 2
         const val MAX_SPECIFIC_TERMS = 8

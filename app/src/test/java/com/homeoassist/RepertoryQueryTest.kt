@@ -29,4 +29,10 @@ class RepertoryQueryTest {
         assertEquals(listOf("headache", "head"), RepertoryQuery.terms("தலைவலி"))
         assertEquals("\"migraine\" OR \"headache\"", RepertoryQuery.matchQuery(listOf("migraine", "headache")))
     }
+
+    @Test
+    fun excludesUnmappedNonEnglishTokensFromFts() {
+        assertEquals(listOf("pain"), RepertoryQuery.terms("வயிற்றில் வலி"))
+        assertTrue(RepertoryQuery.terms("வயிற்றில்").isEmpty())
+    }
 }
