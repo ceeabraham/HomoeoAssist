@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +40,8 @@ import com.homeoassist.viewmodel.ClinicViewModel
 import com.homeoassist.viewmodel.PdfViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.Period
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -88,7 +91,7 @@ fun AddPatientScreen(
     var gender by remember { mutableStateOf("Not specified") }
     var age by remember { mutableStateOf("") }
     var dateOfBirth by remember { mutableStateOf("") }
-    var countryCode by remember { mutableStateOf("+91") }
+    var countryCode by remember { mutableStateOf("+91 India") }
     var phoneNumber by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
     var allergies by remember { mutableStateOf("") }
@@ -106,6 +109,18 @@ fun AddPatientScreen(
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val countryOptions = listOf(
+        "+91 India",
+        "+01 USA",
+        "+44 UK",
+        "+61 Australia",
+        "+971 UAE",
+        "+65 Singapore",
+        "+81 Japan",
+        "+49 Germany",
+        "+33 France"
+    )
+    val dialCode = if (countryCode == "+01 USA") "+1" else countryCode.substringBefore(' ')
     val isValid = name.isNotBlank() &&
         phoneNumber.length == 10 && phoneNumber.all { it.isDigit() } &&
         (age.isBlank() || age.all { it.isDigit() }) &&
@@ -133,14 +148,25 @@ fun AddPatientScreen(
                 options = listOf("Not specified", "Male", "Female", "Transgender"),
                 onValueChange = { gender = it }
             )
-            LabeledField("Age", age, { age = it }, singleLine = true, number = true)
+            LabeledField(
+                label = "Age (or auto from DOB)",
+                value = age,
+                onValueChange = { value ->
+                    age = value
+                    if (value.isNotBlank()) dateOfBirth = ""
+                },
+                singleLine = true,
+                number = true
+            )
             OutlinedButton(
                 onClick = {
                     val calendar = Calendar.getInstance()
                     DatePickerDialog(
                         context,
                         { _, year, month, day ->
-                            dateOfBirth = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)
+                            val selectedDate = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)
+                            dateOfBirth = selectedDate
+                            calculateAge(selectedDate)?.let { age = it.toString() }
                         },
                         calendar.get(Calendar.YEAR),
                         calendar.get(Calendar.MONTH),
@@ -151,21 +177,25 @@ fun AddPatientScreen(
             ) {
                 Text(if (dateOfBirth.isBlank()) "Pick date of birth" else "DOB: $dateOfBirth")
             }
-            DropdownField(
-                label = "Country code (default +91 India)",
-                value = countryCode,
-                options = listOf("+91", "+1", "+44", "+61", "+971", "+65", "+81", "+49", "+33"),
-                onValueChange = { countryCode = it }
-            )
-            LabeledField(
-                label = "Mobile number * (10 digits)",
-                value = phoneNumber,
-                onValueChange = { value ->
-                    if (value.length <= 10 && value.all { it.isDigit() }) phoneNumber = value
-                },
-                singleLine = true,
-                number = true
-            )
+            Row(modifier = Modifier.fillMaxWidth()) {
+                DropdownField(
+                    label = "Country code",
+                    value = countryCode,
+                    options = countryOptions,
+                    onValueChange = { countryCode = it },
+                    modifier = Modifier.weight(1f)
+                )
+                LabeledField(
+                    label = "Mobile * (10 digits)",
+                    value = phoneNumber,
+                    onValueChange = { value ->
+                        if (value.length <= 10 && value.all { it.isDigit() }) phoneNumber = value
+                    },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    number = true
+                )
+            }
             if (!isValid) {
                 Text(
                     "Required: Name, 10-digit mobile, and age or DOB.",
@@ -215,7 +245,7 @@ fun AddPatientScreen(
                                 gender = gender,
                                 dateOfBirth = dateOfBirth,
                                 age = age.toIntOrNull(),
-                                phone = "$countryCode $phoneNumber",
+                                phone = "$dialCode $phoneNumber",
                                 address = address,
                                 allergies = allergies,
                                 medicalHistory = medicalHistory,
@@ -399,6 +429,11 @@ fun PatientDetailScreen(
         }
     }
 }
+
+private fun calculateAge(dateOfBirth: String): Int? = runCatching {
+    val birthDate = LocalDate.parse(dateOfBirth)
+    Period.between(birthDate, LocalDate.now()).years.takeIf { it >= 0 }
+}.getOrNull()
 
 private fun formatDate(timestamp: Long): String =
     SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.US).format(Date(timestamp))
