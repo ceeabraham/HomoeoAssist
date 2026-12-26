@@ -57,6 +57,10 @@ Offline-first homeopathic clinical management system for Android.
 
 - Add Patient form with calendar DOB picker, age-only option, country code list with default +91 India and 10-digit mobile validation, gender list, and mandatory name/mobile/age-or-DOB fields.
 
+## Phase 12
+
+- Mother tincture (Q) remedy entries and prescription fields for drops and normal/lukewarm/hot temperature with timing and before/after food administration.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.

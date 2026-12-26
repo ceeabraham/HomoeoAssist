@@ -31,6 +31,8 @@ object PrescriptionPdfText {
                 "${index + 1}. ${prescription.remedyName} ${prescription.potency} — " +
                     "${prescription.timing}, ${prescription.administration}, ${prescription.durationDays} days"
             )
+            if (prescription.drops != null) add("   Drops: ${prescription.drops}")
+            if (!prescription.temperature.isNullOrBlank()) add("   Temperature: ${prescription.temperature}")
             if (!prescription.remarks.isNullOrBlank()) add("   Remarks: ${prescription.remarks}")
         }
         if (prescriptions.isEmpty()) add("No remedies recorded.")

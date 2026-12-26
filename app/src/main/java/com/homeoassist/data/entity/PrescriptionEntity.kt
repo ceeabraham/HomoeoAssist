@@ -22,6 +22,8 @@ data class PrescriptionEntity(
     val visitId: Long,
     val remedyName: String,
     val potency: String,
+    val drops: Int? = null,
+    val temperature: String? = null,
     val administration: String = "Before Food",
     val timing: String = "Morning",
     val durationDays: Int = 7,

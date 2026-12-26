@@ -3,6 +3,8 @@ package com.homeoassist.data.repository
 data class PrescriptionInput(
     val remedyName: String = "",
     val potency: String = "30",
+    val drops: Int? = null,
+    val temperature: String? = null,
     val administration: String = "Before Food",
     val timing: String = "Morning",
     val durationDays: Int = 7,

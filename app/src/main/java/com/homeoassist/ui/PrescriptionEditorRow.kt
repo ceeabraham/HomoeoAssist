@@ -32,9 +32,24 @@ fun PrescriptionEditorRow(
             DropdownField(
                 label = "Potency",
                 value = prescription.potency,
-                options = listOf("6", "30", "200", "1M", "10M", "CM", "LM", "6X", "12X"),
+                options = listOf("6", "30", "200", "1M", "10M", "CM", "LM", "6X", "12X", "Q"),
                 onValueChange = { onChange(prescription.copy(potency = it)) }
             )
+            if (prescription.potency == "Q" || prescription.remedyName.trim().endsWith("Q", ignoreCase = true)) {
+                LabeledField(
+                    label = "Drops",
+                    value = prescription.drops?.toString().orEmpty(),
+                    onValueChange = { onChange(prescription.copy(drops = it.toIntOrNull())) },
+                    singleLine = true,
+                    number = true
+                )
+                DropdownField(
+                    label = "Temperature",
+                    value = prescription.temperature ?: "Normal",
+                    options = listOf("Normal", "Lukewarm", "Hot"),
+                    onValueChange = { onChange(prescription.copy(temperature = it)) }
+                )
+            }
             DropdownField(
                 label = "Administration",
                 value = prescription.administration,

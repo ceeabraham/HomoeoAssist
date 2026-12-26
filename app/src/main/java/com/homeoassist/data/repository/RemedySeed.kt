@@ -115,6 +115,18 @@ object RemedySeed {
         r(
             "Phosphorus", aliases = "Phos", keyNotes = "Traditional keynotes include bleeding tendency and complaints better from cold drinks.",
             complementary = "Calc Carbonicum, Sulphur", antidotes = "Camphor, Coffee", followsWell = "Calc Carbonicum", duration = "Medium", miasm = "Psoric, Tubercular", thermals = "Hot"
+        ),
+        r(
+            "Equisetum Q", remedyType = "Mother Tincture", keyNotes = "Mother tincture reference; verify dose, drops and temperature with a qualified practitioner.",
+            complementary = "Berberis Q", followsWell = "Berberis Q", duration = "Short", miasm = "Psoric", thermals = "Hot"
+        ),
+        r(
+            "Berberis Q", remedyType = "Mother Tincture", keyNotes = "Mother tincture reference; verify dose, drops and temperature with a qualified practitioner.",
+            complementary = "Equisetum Q", followsWell = "Equisetum Q", duration = "Short", miasm = "Psoric, Sycotic", thermals = "Hot"
+        ),
+        r(
+            "Phytolacca Q", remedyType = "Mother Tincture", keyNotes = "Mother tincture reference; verify dose, drops and temperature with a qualified practitioner.",
+            complementary = "Berberis Q", followsWell = "Berberis Q", duration = "Short", miasm = "Sycotic", thermals = "Hot"
         )
     )
 
