@@ -17,6 +17,9 @@ private enum class AppScreen {
     Visit,
     Payment,
     Payments,
+    Inventory,
+    InventoryForm,
+    Reports,
     Settings,
     Remedies,
     DrEahma
@@ -29,6 +32,7 @@ fun HomoeoAssistApp() {
     var screen by remember { mutableStateOf(AppScreen.Dashboard) }
     var selectedPatientId by remember { mutableStateOf(0L) }
     var selectedVisitId by remember { mutableStateOf(0L) }
+    var selectedInventoryId by remember { mutableStateOf(0L) }
 
     when (screen) {
         AppScreen.Dashboard -> DashboardScreen(
@@ -38,6 +42,8 @@ fun HomoeoAssistApp() {
             onRemedies = { screen = AppScreen.Remedies },
             onDrEahma = { screen = AppScreen.DrEahma },
             onPayments = { screen = AppScreen.Payments },
+            onInventory = { screen = AppScreen.Inventory },
+            onReports = { screen = AppScreen.Reports },
             onSettings = { screen = AppScreen.Settings }
         )
         AppScreen.Patients -> PatientsScreen(
@@ -80,6 +86,28 @@ fun HomoeoAssistApp() {
             onSaved = { screen = AppScreen.PatientDetail }
         )
         AppScreen.Payments -> PaymentsScreen(
+            viewModel = clinicViewModel,
+            onBack = { screen = AppScreen.Dashboard }
+        )
+        AppScreen.Inventory -> InventoryScreen(
+            viewModel = clinicViewModel,
+            onBack = { screen = AppScreen.Dashboard },
+            onAddItem = {
+                selectedInventoryId = 0L
+                screen = AppScreen.InventoryForm
+            },
+            onEditItem = { id ->
+                selectedInventoryId = id
+                screen = AppScreen.InventoryForm
+            }
+        )
+        AppScreen.InventoryForm -> InventoryFormScreen(
+            viewModel = clinicViewModel,
+            inventoryId = selectedInventoryId,
+            onBack = { screen = AppScreen.Inventory },
+            onSaved = { screen = AppScreen.Inventory }
+        )
+        AppScreen.Reports -> ReportsScreen(
             viewModel = clinicViewModel,
             onBack = { screen = AppScreen.Dashboard }
         )

@@ -37,6 +37,8 @@ class PaymentRepository @Inject constructor(private val dao: PaymentDao) {
 
     suspend fun getPaymentForVisit(visitId: Long) = dao.getPaymentForVisit(visitId)
 
+    suspend fun getAllPayments() = dao.getAllPayments()
+
     suspend fun getOutstandingPayments() = dao.getOutstandingPayments()
 
     suspend fun savePayment(input: PaymentInput): Long {

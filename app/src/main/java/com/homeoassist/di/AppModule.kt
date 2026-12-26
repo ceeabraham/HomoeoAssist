@@ -3,6 +3,7 @@ package com.homeoassist.di
 import android.content.Context
 import androidx.room.Room
 import com.homeoassist.data.dao.FollowUpDao
+import com.homeoassist.data.dao.InventoryDao
 import com.homeoassist.data.dao.PatientDao
 import com.homeoassist.data.dao.PaymentDao
 import com.homeoassist.data.dao.PrescriptionDao
@@ -23,7 +24,7 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.DATABASE_NAME)
-            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
             .fallbackToDestructiveMigration()
             .build()
 
@@ -44,4 +45,7 @@ object AppModule {
 
     @Provides
     fun providePaymentDao(database: AppDatabase): PaymentDao = database.paymentDao()
+
+    @Provides
+    fun provideInventoryDao(database: AppDatabase): InventoryDao = database.inventoryDao()
 }

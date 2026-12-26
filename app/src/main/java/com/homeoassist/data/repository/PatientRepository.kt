@@ -12,6 +12,8 @@ class PatientRepository @Inject constructor(private val dao: PatientDao) {
 
     suspend fun getPatient(id: Long) = dao.getPatient(id)
 
+    suspend fun getAllPatients() = dao.getAllPatients()
+
     suspend fun searchPatients(query: String) = dao.searchPatients(query)
 
     suspend fun addPatient(

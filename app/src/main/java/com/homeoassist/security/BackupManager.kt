@@ -3,6 +3,7 @@ package com.homeoassist.security
 import androidx.room.withTransaction
 import com.google.gson.Gson
 import com.homeoassist.data.dao.FollowUpDao
+import com.homeoassist.data.dao.InventoryDao
 import com.homeoassist.data.dao.PatientDao
 import com.homeoassist.data.dao.PaymentDao
 import com.homeoassist.data.dao.PrescriptionDao
@@ -10,6 +11,7 @@ import com.homeoassist.data.dao.RemedyDao
 import com.homeoassist.data.dao.VisitDao
 import com.homeoassist.data.database.AppDatabase
 import com.homeoassist.data.entity.FollowUpEntity
+import com.homeoassist.data.entity.InventoryEntity
 import com.homeoassist.data.entity.PatientEntity
 import com.homeoassist.data.entity.PaymentEntity
 import com.homeoassist.data.entity.PrescriptionEntity
@@ -24,7 +26,8 @@ data class BackupData(
     val prescriptions: List<PrescriptionEntity>? = null,
     val followUps: List<FollowUpEntity>? = null,
     val remedies: List<RemedyEntity>? = null,
-    val payments: List<PaymentEntity>? = null
+    val payments: List<PaymentEntity>? = null,
+    val inventory: List<InventoryEntity>? = null
 )
 
 @Singleton
@@ -35,7 +38,8 @@ class BackupManager @Inject constructor(
     private val prescriptionDao: PrescriptionDao,
     private val followUpDao: FollowUpDao,
     private val remedyDao: RemedyDao,
-    private val paymentDao: PaymentDao
+    private val paymentDao: PaymentDao,
+    private val inventoryDao: InventoryDao
 ) {
     private val gson = Gson()
 
@@ -46,7 +50,8 @@ class BackupManager @Inject constructor(
             prescriptions = prescriptionDao.getAllPrescriptions(),
             followUps = followUpDao.getAllFollowUps(),
             remedies = remedyDao.getAllRemedies(),
-            payments = paymentDao.getAllPayments()
+            payments = paymentDao.getAllPayments(),
+            inventory = inventoryDao.getAllInventory()
         )
         return KeystoreCrypto.encrypt(BACKUP_ALIAS, gson.toJson(data).toByteArray())
     }
@@ -58,6 +63,7 @@ class BackupManager @Inject constructor(
             prescriptionDao.deleteAll()
             followUpDao.deleteAll()
             paymentDao.deleteAll()
+            inventoryDao.deleteAll()
             visitDao.deleteAll()
             patientDao.deleteAll()
             remedyDao.deleteAll()
@@ -67,6 +73,7 @@ class BackupManager @Inject constructor(
             prescriptionDao.insertAll(data.prescriptions.orEmpty())
             followUpDao.insertAll(data.followUps.orEmpty())
             paymentDao.insertAll(data.payments.orEmpty())
+            inventoryDao.insertAll(data.inventory.orEmpty())
         }
     }
 

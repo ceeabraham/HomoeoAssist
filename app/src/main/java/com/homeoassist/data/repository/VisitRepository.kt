@@ -24,6 +24,12 @@ class VisitRepository @Inject constructor(
 
     suspend fun getVisits(patientId: Long) = visitDao.getVisits(patientId)
 
+    suspend fun getAllVisits() = visitDao.getAllVisits()
+
+    suspend fun getAllPrescriptions() = prescriptionDao.getAllPrescriptions()
+
+    suspend fun getAllFollowUps() = followUpDao.getAllFollowUps()
+
     suspend fun lastVisit(patientId: Long) = visitDao.lastVisit(patientId)
 
     suspend fun recentVisits() = visitDao.recentVisits()

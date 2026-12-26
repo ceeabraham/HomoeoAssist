@@ -15,6 +15,11 @@ Offline-first homeopathic clinical management system for Android.
 - Four-digit PIN lock with Android Keystore encryption and biometric unlock when available.
 - AES-256-GCM encrypted JSON backup and restore through Android Keystore.
 
+## Phase 3
+
+- Inventory stock entries with batch, expiry, supplier, low-stock and 30-day expiry alerts.
+- Daily, weekly, monthly and yearly reports for patients, visits, income, follow-ups, outstanding dues and most used remedies.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.
@@ -44,4 +49,4 @@ python tools/train_intent_model.py
 
 Use synthetic or de-identified data for testing. Dr. Eahma supports reference only; the doctor makes the final clinical decision. Verify remedy relationships with a qualified homeopathic materia medica.
 
-Inventory, reports, PDF export and the full materia medica relationship library are planned for later phases.
+PDF export and the full materia medica relationship library are planned for later phases.

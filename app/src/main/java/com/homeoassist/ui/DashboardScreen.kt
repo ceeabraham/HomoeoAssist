@@ -26,6 +26,8 @@ fun DashboardScreen(
     onRemedies: () -> Unit,
     onDrEahma: () -> Unit,
     onPayments: () -> Unit,
+    onInventory: () -> Unit,
+    onReports: () -> Unit,
     onSettings: () -> Unit
 ) {
     val patients by viewModel.patients.collectAsState()
@@ -56,6 +58,12 @@ fun DashboardScreen(
             }
             OutlinedButton(onClick = onPayments, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Payments & dues")
+            }
+            OutlinedButton(onClick = onInventory, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text("Inventory")
+            }
+            OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text("Reports")
             }
             OutlinedButton(onClick = onSettings, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Settings & backup")

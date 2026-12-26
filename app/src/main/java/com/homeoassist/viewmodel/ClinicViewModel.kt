@@ -3,10 +3,15 @@ package com.homeoassist.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.homeoassist.data.entity.PatientEntity
+import com.homeoassist.data.repository.InventoryInput
+import com.homeoassist.data.repository.InventoryRepository
 import com.homeoassist.data.repository.PatientRepository
 import com.homeoassist.data.repository.PaymentInput
 import com.homeoassist.data.repository.PaymentRepository
 import com.homeoassist.data.repository.RemedyRepository
+import com.homeoassist.data.repository.ReportData
+import com.homeoassist.data.repository.ReportGenerator
+import com.homeoassist.data.repository.ReportPeriod
 import com.homeoassist.data.repository.VisitInput
 import com.homeoassist.data.repository.VisitRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +24,8 @@ class ClinicViewModel @Inject constructor(
     private val patientRepository: PatientRepository,
     private val visitRepository: VisitRepository,
     private val remedyRepository: RemedyRepository,
-    private val paymentRepository: PaymentRepository
+    private val paymentRepository: PaymentRepository,
+    private val inventoryRepository: InventoryRepository
 ) : ViewModel() {
     val patients = patientRepository.observePatients().stateIn(
         viewModelScope,
@@ -34,6 +40,12 @@ class ClinicViewModel @Inject constructor(
     )
 
     val payments = paymentRepository.observePayments().stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList()
+    )
+
+    val inventory = inventoryRepository.observeInventory().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         emptyList()
@@ -80,4 +92,31 @@ class ClinicViewModel @Inject constructor(
     suspend fun getOutstandingPayments() = paymentRepository.getOutstandingPayments()
 
     suspend fun savePayment(input: PaymentInput) = paymentRepository.savePayment(input)
+
+    suspend fun getAllInventory() = inventoryRepository.getAllInventory()
+
+    suspend fun getLowStockItems() = inventoryRepository.getLowStockItems()
+
+    suspend fun getExpiringItems(endDate: String) = inventoryRepository.getExpiringItems(endDate)
+
+    suspend fun saveInventory(input: InventoryInput) = inventoryRepository.saveInventory(input)
+
+    suspend fun getAllVisits() = visitRepository.getAllVisits()
+
+    suspend fun getAllPayments() = paymentRepository.getAllPayments()
+
+    suspend fun getAllPatients() = patientRepository.getAllPatients()
+
+    suspend fun getAllPrescriptions() = visitRepository.getAllPrescriptions()
+
+    suspend fun getAllFollowUps() = visitRepository.getAllFollowUps()
+
+    suspend fun buildReport(period: ReportPeriod): ReportData = ReportGenerator.generate(
+        visits = getAllVisits(),
+        payments = getAllPayments(),
+        patients = getAllPatients(),
+        prescriptions = getAllPrescriptions(),
+        followUps = getAllFollowUps(),
+        period = period
+    )
 }
