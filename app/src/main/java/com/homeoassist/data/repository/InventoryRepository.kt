@@ -2,6 +2,7 @@ package com.homeoassist.data.repository
 
 import com.homeoassist.data.dao.InventoryDao
 import com.homeoassist.data.entity.InventoryEntity
+import com.homeoassist.security.LicenseManager
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,7 +18,10 @@ data class InventoryInput(
 )
 
 @Singleton
-class InventoryRepository @Inject constructor(private val dao: InventoryDao) {
+class InventoryRepository @Inject constructor(
+    private val dao: InventoryDao,
+    private val licenseManager: LicenseManager
+) {
     fun observeInventory() = dao.observeInventory()
 
     suspend fun getAllInventory() = dao.getAllInventory()
@@ -27,6 +31,9 @@ class InventoryRepository @Inject constructor(private val dao: InventoryDao) {
     suspend fun getExpiringItems(endDate: String) = dao.getExpiringItems(endDate)
 
     suspend fun saveInventory(input: InventoryInput): Long {
+        if (!licenseManager.canUseInventory()) {
+            throw IllegalStateException("Inventory requires a paid license")
+        }
         if (input.id == 0L) {
             return dao.insertInventory(
                 InventoryEntity(

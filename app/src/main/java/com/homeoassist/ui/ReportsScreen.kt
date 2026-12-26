@@ -11,24 +11,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.homeoassist.data.repository.ReportData
+import com.homeoassist.security.LicenseTier
 import com.homeoassist.data.repository.ReportPeriod
 import com.homeoassist.viewmodel.ClinicViewModel
+import com.homeoassist.viewmodel.LicenseViewModel
 import java.util.Locale
 
 @Composable
 fun ReportsScreen(viewModel: ClinicViewModel, onBack: () -> Unit) {
+    val licenseViewModel: LicenseViewModel = hiltViewModel()
+    val licenseTier by licenseViewModel.tier.collectAsState()
     var period by remember { mutableStateOf(ReportPeriod.DAILY) }
     var report by remember { mutableStateOf<ReportData?>(null) }
 
-    LaunchedEffect(period) {
-        report = viewModel.buildReport(period)
+    LaunchedEffect(period, licenseTier) {
+        report = if (licenseTier == LicenseTier.PAID) viewModel.buildReport(period) else null
     }
 
     AppScaffold(title = "Reports", onBack = onBack) { modifier ->
@@ -47,7 +53,10 @@ fun ReportsScreen(viewModel: ClinicViewModel, onBack: () -> Unit) {
                     )
                 }
             }
-            report?.let { data ->
+            if (licenseTier == LicenseTier.TRIAL) {
+                Text("Full reports require a paid license.")
+            } else {
+                report?.let { data ->
                 Text("Period: ${data.startDate} to ${data.endDate}", modifier = Modifier.padding(vertical = 8.dp))
                 ReportMetric("Patients seen", data.patientsSeen.toString())
                 ReportMetric("Visits", data.visitsCount.toString())
@@ -61,6 +70,7 @@ fun ReportsScreen(viewModel: ClinicViewModel, onBack: () -> Unit) {
                 }
                 data.mostUsedRemedies.forEach { remedy ->
                     Text("• ${remedy.name}: ${remedy.count}")
+                }
                 }
             }
         }

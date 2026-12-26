@@ -11,6 +11,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -20,7 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.homeoassist.data.repository.TodayStats
+import com.homeoassist.viewmodel.BackupReminderViewModel
 import com.homeoassist.viewmodel.ClinicViewModel
 import java.util.Locale
 
@@ -36,10 +39,13 @@ fun DashboardScreen(
     onReports: () -> Unit,
     onFollowUpAnalytics: () -> Unit,
     onPotencyAdvisor: () -> Unit,
+    onClinicalTools: () -> Unit,
     onSettings: () -> Unit
 ) {
     val patients by viewModel.patients.collectAsState()
     val remedies by viewModel.remedies.collectAsState()
+    val backupReminderViewModel: BackupReminderViewModel = hiltViewModel()
+    val showBackupReminder by backupReminderViewModel.showReminder.collectAsState()
     var todayStats by remember { mutableStateOf<TodayStats?>(null) }
 
     LaunchedEffect(Unit) {
@@ -95,6 +101,19 @@ fun DashboardScreen(
             }
             OutlinedButton(onClick = onPotencyAdvisor, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Potency advisor")
+            }
+            OutlinedButton(onClick = onClinicalTools, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text("Clinical tools")
+            }
+            if (showBackupReminder) {
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    OutlinedButton(onClick = onSettings, modifier = Modifier.weight(1f)) {
+                        Text("Backup due")
+                    }
+                    TextButton(onClick = { backupReminderViewModel.snooze() }) {
+                        Text("Later")
+                    }
+                }
             }
             OutlinedButton(onClick = onSettings, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Settings & backup")

@@ -3,6 +3,7 @@ package com.homeoassist.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.homeoassist.data.entity.PatientEntity
+import com.homeoassist.data.repository.ClinicalToolsRepository
 import com.homeoassist.data.repository.DashboardStatsGenerator
 import com.homeoassist.data.repository.FollowUpAnalytics
 import com.homeoassist.data.repository.FollowUpAnalyticsData
@@ -29,7 +30,8 @@ class ClinicViewModel @Inject constructor(
     private val visitRepository: VisitRepository,
     private val remedyRepository: RemedyRepository,
     private val paymentRepository: PaymentRepository,
-    private val inventoryRepository: InventoryRepository
+    private val inventoryRepository: InventoryRepository,
+    private val clinicalToolsRepository: ClinicalToolsRepository
 ) : ViewModel() {
     val patients = patientRepository.observePatients().stateIn(
         viewModelScope,
@@ -50,6 +52,18 @@ class ClinicViewModel @Inject constructor(
     )
 
     val inventory = inventoryRepository.observeInventory().stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList()
+    )
+
+    val clinicalNotes = clinicalToolsRepository.observeNotes().stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList()
+    )
+
+    val favouriteRemedies = clinicalToolsRepository.observeFavourites().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         emptyList()
@@ -116,6 +130,15 @@ class ClinicViewModel @Inject constructor(
     suspend fun getAllPrescriptions() = visitRepository.getAllPrescriptions()
 
     suspend fun getAllFollowUps() = visitRepository.getAllFollowUps()
+
+    suspend fun addClinicalNote(title: String, content: String) =
+        clinicalToolsRepository.addNote(title, content)
+
+    suspend fun addFavouriteRemedy(remedyName: String) =
+        clinicalToolsRepository.addFavourite(remedyName)
+
+    suspend fun removeFavouriteRemedy(remedyName: String) =
+        clinicalToolsRepository.removeFavourite(remedyName)
 
     suspend fun buildTodayStats(): TodayStats = DashboardStatsGenerator.generate(
         visits = getAllVisits(),

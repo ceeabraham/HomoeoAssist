@@ -13,6 +13,9 @@ enum class DrEahmaIntent {
     FOLLOW_UP,
     SAFETY_CHECK,
     SIMILAR_CASES,
+    CLINICAL_NOTES,
+    FAVOURITES,
+    KNOWLEDGE_SEARCH,
     GENERAL
 }
 

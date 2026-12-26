@@ -2,6 +2,8 @@ package com.homeoassist.security
 
 import androidx.room.withTransaction
 import com.google.gson.Gson
+import com.homeoassist.data.dao.ClinicalNoteDao
+import com.homeoassist.data.dao.FavouriteRemedyDao
 import com.homeoassist.data.dao.FollowUpDao
 import com.homeoassist.data.dao.InventoryDao
 import com.homeoassist.data.dao.PatientDao
@@ -10,6 +12,8 @@ import com.homeoassist.data.dao.PrescriptionDao
 import com.homeoassist.data.dao.RemedyDao
 import com.homeoassist.data.dao.VisitDao
 import com.homeoassist.data.database.AppDatabase
+import com.homeoassist.data.entity.ClinicalNoteEntity
+import com.homeoassist.data.entity.FavouriteRemedyEntity
 import com.homeoassist.data.entity.FollowUpEntity
 import com.homeoassist.data.entity.InventoryEntity
 import com.homeoassist.data.entity.PatientEntity
@@ -27,7 +31,9 @@ data class BackupData(
     val followUps: List<FollowUpEntity>? = null,
     val remedies: List<RemedyEntity>? = null,
     val payments: List<PaymentEntity>? = null,
-    val inventory: List<InventoryEntity>? = null
+    val inventory: List<InventoryEntity>? = null,
+    val clinicalNotes: List<ClinicalNoteEntity>? = null,
+    val favouriteRemedies: List<FavouriteRemedyEntity>? = null
 )
 
 @Singleton
@@ -39,11 +45,17 @@ class BackupManager @Inject constructor(
     private val followUpDao: FollowUpDao,
     private val remedyDao: RemedyDao,
     private val paymentDao: PaymentDao,
-    private val inventoryDao: InventoryDao
+    private val inventoryDao: InventoryDao,
+    private val clinicalNoteDao: ClinicalNoteDao,
+    private val favouriteRemedyDao: FavouriteRemedyDao,
+    private val licenseManager: LicenseManager
 ) {
     private val gson = Gson()
 
     suspend fun exportBackupBytes(): ByteArray {
+        if (!licenseManager.canUseBackup()) {
+            throw IllegalStateException("Encrypted backup requires a paid license")
+        }
         val data = BackupData(
             patients = patientDao.getAllPatients(),
             visits = visitDao.getAllVisits(),
@@ -51,12 +63,17 @@ class BackupManager @Inject constructor(
             followUps = followUpDao.getAllFollowUps(),
             remedies = remedyDao.getAllRemedies(),
             payments = paymentDao.getAllPayments(),
-            inventory = inventoryDao.getAllInventory()
+            inventory = inventoryDao.getAllInventory(),
+            clinicalNotes = clinicalNoteDao.getAll(),
+            favouriteRemedies = favouriteRemedyDao.getAll()
         )
         return KeystoreCrypto.encrypt(BACKUP_ALIAS, gson.toJson(data).toByteArray())
     }
 
     suspend fun importBackupBytes(bytes: ByteArray) {
+        if (!licenseManager.canUseBackup()) {
+            throw IllegalStateException("Encrypted backup requires a paid license")
+        }
         val json = String(KeystoreCrypto.decrypt(BACKUP_ALIAS, bytes), Charsets.UTF_8)
         val data = gson.fromJson(json, BackupData::class.java)
         database.withTransaction {
@@ -64,6 +81,8 @@ class BackupManager @Inject constructor(
             followUpDao.deleteAll()
             paymentDao.deleteAll()
             inventoryDao.deleteAll()
+            clinicalNoteDao.deleteAll()
+            favouriteRemedyDao.deleteAll()
             visitDao.deleteAll()
             patientDao.deleteAll()
             remedyDao.deleteAll()
@@ -74,6 +93,8 @@ class BackupManager @Inject constructor(
             followUpDao.insertAll(data.followUps.orEmpty())
             paymentDao.insertAll(data.payments.orEmpty())
             inventoryDao.insertAll(data.inventory.orEmpty())
+            clinicalNoteDao.insertAll(data.clinicalNotes.orEmpty())
+            favouriteRemedyDao.insertAll(data.favouriteRemedies.orEmpty())
         }
     }
 

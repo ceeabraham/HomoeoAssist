@@ -6,6 +6,7 @@ import com.homeoassist.data.dao.PrescriptionDao
 import com.homeoassist.data.dao.RemedyDao
 import com.homeoassist.data.dao.VisitDao
 import com.homeoassist.data.entity.RemedyEntity
+import com.homeoassist.data.repository.ClinicalToolsRepository
 import com.homeoassist.data.entity.VisitEntity
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -20,7 +21,8 @@ class DrEahmaAssistant @Inject constructor(
     private val patientDao: PatientDao,
     private val visitDao: VisitDao,
     private val prescriptionDao: PrescriptionDao,
-    private val followUpDao: FollowUpDao
+    private val followUpDao: FollowUpDao,
+    private val clinicalToolsRepository: ClinicalToolsRepository
 ) {
     suspend fun answer(question: String): String {
         val text = question.trim()
@@ -29,6 +31,9 @@ class DrEahmaAssistant @Inject constructor(
             DrEahmaIntent.FOLLOW_UP -> followUpSuggestion()
             DrEahmaIntent.SAFETY_CHECK -> safetyCheck(text)
             DrEahmaIntent.SIMILAR_CASES -> similarCases(text)
+            DrEahmaIntent.CLINICAL_NOTES -> clinicalNotesResponse()
+            DrEahmaIntent.FAVOURITES -> favouritesResponse()
+            DrEahmaIntent.KNOWLEDGE_SEARCH -> knowledgeSearch(text)
             DrEahmaIntent.GENERAL -> generalResponse()
         }
     }
@@ -125,8 +130,59 @@ class DrEahmaAssistant @Inject constructor(
         return withDisclaimer(lines.joinToString(separator = "\n"))
     }
 
+    private suspend fun clinicalNotesResponse(): String {
+        val notes = clinicalToolsRepository.getAllNotes().take(5)
+        if (notes.isEmpty()) return withDisclaimer("No clinical notes saved yet.")
+        return withDisclaimer(
+            notes.joinToString(separator = "\n") { note -> "• ${note.title}: ${note.content}" }
+        )
+    }
+
+    private suspend fun favouritesResponse(): String {
+        val favourites = clinicalToolsRepository.getAllFavourites()
+        if (favourites.isEmpty()) return withDisclaimer("No favourite remedies saved yet.")
+        val remedies = remedyDao.getAllRemedies()
+        val lines = favourites.map { favourite ->
+            val remedy = remedies.firstOrNull { it.name.equals(favourite.remedyName, ignoreCase = true) }
+            if (remedy == null) "• ${favourite.remedyName}" else "• ${remedy.name}: ${remedy.keyNotes}"
+        }
+        return withDisclaimer(lines.joinToString(separator = "\n"))
+    }
+
+    private suspend fun knowledgeSearch(question: String): String {
+        val keywords = extractKeywords(question)
+        if (keywords.isEmpty()) return withDisclaimer("Tell me what you want to search in your notes or remedy library.")
+        val notes = clinicalToolsRepository.getAllNotes()
+        val remedies = remedyDao.getAllRemedies()
+        val noteMatches = notes.filter { note ->
+            keywords.any { keyword ->
+                note.title.contains(keyword, ignoreCase = true) || note.content.contains(keyword, ignoreCase = true)
+            }
+        }.take(3)
+        val remedyMatches = remedies.filter { remedy ->
+            keywords.any { keyword ->
+                remedy.name.contains(keyword, ignoreCase = true) || remedy.keyNotes.contains(keyword, ignoreCase = true)
+            }
+        }.take(3)
+        if (noteMatches.isEmpty() && remedyMatches.isEmpty()) {
+            return withDisclaimer("No matching notes or remedies found on this device.")
+        }
+        return withDisclaimer(
+            buildString {
+                if (noteMatches.isNotEmpty()) {
+                    append("Notes:\n")
+                    noteMatches.forEach { note -> append("• ${note.title}: ${note.content}\n") }
+                }
+                if (remedyMatches.isNotEmpty()) {
+                    append("Remedies:\n")
+                    remedyMatches.forEach { remedy -> append("• ${remedy.name}: ${remedy.keyNotes}\n") }
+                }
+            }.trim()
+        )
+    }
+
     private fun generalResponse() = withDisclaimer(
-        "I can search the offline remedy library, review the latest follow-up, check prescription safety alerts and find similar previous cases."
+        "I can search the offline remedy library, review the latest follow-up, check prescription safety alerts, find similar previous cases, search clinical notes and favourite remedies."
     )
 
     private fun findRemedy(question: String, remedies: List<RemedyEntity>): RemedyEntity? =

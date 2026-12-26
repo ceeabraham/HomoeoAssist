@@ -22,6 +22,7 @@ private enum class AppScreen {
     Reports,
     FollowUpAnalytics,
     PotencyAdvisor,
+    ClinicalTools,
     Settings,
     Remedies,
     DrEahma
@@ -48,6 +49,7 @@ fun HomoeoAssistApp() {
             onReports = { screen = AppScreen.Reports },
             onFollowUpAnalytics = { screen = AppScreen.FollowUpAnalytics },
             onPotencyAdvisor = { screen = AppScreen.PotencyAdvisor },
+            onClinicalTools = { screen = AppScreen.ClinicalTools },
             onSettings = { screen = AppScreen.Settings }
         )
         AppScreen.Patients -> PatientsScreen(
@@ -120,6 +122,10 @@ fun HomoeoAssistApp() {
             onBack = { screen = AppScreen.Dashboard }
         )
         AppScreen.PotencyAdvisor -> PotencyAdvisorScreen(
+            onBack = { screen = AppScreen.Dashboard }
+        )
+        AppScreen.ClinicalTools -> ClinicalToolsScreen(
+            viewModel = clinicViewModel,
             onBack = { screen = AppScreen.Dashboard }
         )
         AppScreen.Settings -> SettingsScreen(

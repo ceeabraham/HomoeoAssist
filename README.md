@@ -41,6 +41,18 @@ Offline-first homeopathic clinical management system for Android.
 - Dashboard today's patients, follow-ups and income.
 - Prescription builder potency, administration, timing, duration and repeat options with auto-grouped output.
 
+## Phase 8
+
+- Clinical notes, favourite remedies and knowledge search in Dr. Eahma and Clinical tools.
+
+## Phase 9
+
+- Licensing and feature flags with trial patient/visit limits and paid feature checks for PDF, backup, inventory, full reports and Dr. Eahma chat.
+
+## Phase 10
+
+- QR verification on prescription PDF, CSV export and automatic backup reminder.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.

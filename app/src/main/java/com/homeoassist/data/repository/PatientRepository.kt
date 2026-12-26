@@ -2,12 +2,16 @@ package com.homeoassist.data.repository
 
 import com.homeoassist.data.dao.PatientDao
 import com.homeoassist.data.entity.PatientEntity
+import com.homeoassist.security.LicenseManager
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class PatientRepository @Inject constructor(private val dao: PatientDao) {
+class PatientRepository @Inject constructor(
+    private val dao: PatientDao,
+    private val licenseManager: LicenseManager
+) {
     fun observePatients() = dao.observePatients()
 
     suspend fun getPatient(id: Long) = dao.getPatient(id)
@@ -27,6 +31,9 @@ class PatientRepository @Inject constructor(private val dao: PatientDao) {
         familyHistory: String?,
         pregnancyStatus: String?
     ): Long {
+        if (!licenseManager.canAddPatient(dao.count())) {
+            throw IllegalStateException("Trial patient limit is 3. Please activate a license.")
+        }
         val patientNumber = String.format(Locale.US, "NH-%04d", dao.count() + 1)
         return dao.insertPatient(
             PatientEntity(

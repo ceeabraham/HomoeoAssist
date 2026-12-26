@@ -6,7 +6,7 @@ import numpy as np
 import tensorflow as tf
 
 DIMENSIONS = 2048
-LABELS = ["REMEDY_REFERENCE", "FOLLOW_UP", "SAFETY_CHECK", "SIMILAR_CASES", "GENERAL"]
+LABELS = ["REMEDY_REFERENCE", "FOLLOW_UP", "SAFETY_CHECK", "SIMILAR_CASES", "CLINICAL_NOTES", "FAVOURITES", "KNOWLEDGE_SEARCH", "GENERAL"]
 ROOT = Path(__file__).resolve().parents[1]
 
 PHRASES = {
@@ -113,6 +113,48 @@ PHRASES = {
         "மூட்டு வலி similar cases",
         "பழைய patient cases search",
         "சிம்ப்டம் based similar cases"
+    ],
+    "CLINICAL_NOTES": [
+        "Show my clinical notes",
+        "Search my saved notes",
+        "What did I write about Sulphur",
+        "Clinical notes for cough",
+        "Show doctor notes",
+        "My remedy observations",
+        "என் clinical notes",
+        "saved notes search",
+        "டாக்டர் notes",
+        "சல்ஃபர் notes",
+        "குறிப்புகள் search",
+        "my observations"
+    ],
+    "FAVOURITES": [
+        "Show my favourite remedies",
+        "My favourites list",
+        "Favourite remedies for follow up",
+        "Quick access to preferred medicines",
+        "Saved favourite remedies",
+        "My preferred medicines",
+        "என் favourite remedies",
+        "favourites list",
+        "பிரியமான மருந்துகள்",
+        "saved medicines",
+        "quick access remedies",
+        "my favourites"
+    ],
+    "KNOWLEDGE_SEARCH": [
+        "Search knowledge base for cough",
+        "Find in my notes about fever",
+        "Search remedy library for headache",
+        "Knowledge search for insomnia",
+        "Find saved information about Sulphur",
+        "Search my clinical knowledge",
+        "knowledge base search",
+        "notes search for fever",
+        "remedy library search",
+        "saved information search",
+        "knowledge search for cough",
+        "my notes search"
     ],
     "GENERAL": [
         "Hello Dr Eahma",

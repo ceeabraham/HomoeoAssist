@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.homeoassist.data.repository.PatientRepository
 import com.homeoassist.data.repository.VisitRepository
 import com.homeoassist.pdf.PrescriptionPdfGenerator
+import com.homeoassist.security.LicenseManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,8 @@ import javax.inject.Inject
 class PdfViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val visitRepository: VisitRepository,
-    private val patientRepository: PatientRepository
+    private val patientRepository: PatientRepository,
+    private val licenseManager: LicenseManager
 ) : ViewModel() {
     private val _message = MutableStateFlow<String?>(null)
     val message = _message.asStateFlow()
@@ -26,6 +28,10 @@ class PdfViewModel @Inject constructor(
     fun exportPrescription(visitId: Long, uri: Uri) {
         viewModelScope.launch {
             try {
+                if (!licenseManager.canUsePdf()) {
+                    _message.value = "PDF export requires a paid license"
+                    return@launch
+                }
                 val visit = visitRepository.getVisit(visitId) ?: error("Visit not found")
                 val patient = patientRepository.getPatient(visit.patientId) ?: error("Patient not found")
                 val prescriptions = visitRepository.getPrescriptions(visitId)

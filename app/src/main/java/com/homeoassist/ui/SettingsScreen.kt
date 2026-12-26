@@ -12,15 +12,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.homeoassist.security.LicenseTier
+import com.homeoassist.viewmodel.LicenseViewModel
 import com.homeoassist.viewmodel.SettingsViewModel
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
     val viewModel: SettingsViewModel = hiltViewModel()
+    val licenseViewModel: LicenseViewModel = hiltViewModel()
     val message by viewModel.message.collectAsState()
+    val licenseTier by licenseViewModel.tier.collectAsState()
+    var licenseKey by remember { mutableStateOf("") }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri ->
@@ -31,10 +39,25 @@ fun SettingsScreen(onBack: () -> Unit) {
     ) { uri ->
         if (uri != null) viewModel.importBackup(uri)
     }
+    val csvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) viewModel.exportCsv(uri)
+    }
 
     AppScaffold(title = "Settings", onBack = onBack) { modifier ->
         Column(modifier.padding(16.dp)) {
-            Text("Security & backup", style = MaterialTheme.typography.titleMedium)
+            SectionTitle("License")
+            Text("Current tier: $licenseTier")
+            LabeledField("License key", licenseKey, { licenseKey = it }, singleLine = true)
+            Button(
+                onClick = { licenseViewModel.saveLicenseKey(licenseKey) },
+                enabled = licenseKey.isNotBlank(),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) {
+                Text("Save license key")
+            }
+            SectionTitle("Security & backup")
             Button(
                 onClick = {
                     exportLauncher.launch("homeoassist-backup-${System.currentTimeMillis()}.backup")
@@ -42,6 +65,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
             ) {
                 Text("Export encrypted backup")
+            }
+            OutlinedButton(
+                onClick = { csvLauncher.launch("homeoassist-export.csv") },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) {
+                Text("Export CSV")
             }
             OutlinedButton(
                 onClick = {

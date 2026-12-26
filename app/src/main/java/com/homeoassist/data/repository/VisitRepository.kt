@@ -8,6 +8,7 @@ import com.homeoassist.data.database.AppDatabase
 import com.homeoassist.data.entity.FollowUpEntity
 import com.homeoassist.data.entity.PrescriptionEntity
 import com.homeoassist.data.entity.VisitEntity
+import com.homeoassist.security.LicenseManager
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,7 +17,8 @@ class VisitRepository @Inject constructor(
     private val database: AppDatabase,
     private val visitDao: VisitDao,
     private val prescriptionDao: PrescriptionDao,
-    private val followUpDao: FollowUpDao
+    private val followUpDao: FollowUpDao,
+    private val licenseManager: LicenseManager
 ) {
     fun observeVisits(patientId: Long) = visitDao.observeVisits(patientId)
 
@@ -41,6 +43,9 @@ class VisitRepository @Inject constructor(
     suspend fun getFollowUps(visitId: Long) = followUpDao.getFollowUps(visitId)
 
     suspend fun createVisit(input: VisitInput): Long = database.withTransaction {
+        if (!licenseManager.canAddVisit(visitDao.getVisits(input.patientId).size)) {
+            throw IllegalStateException("Trial visit limit is 5 per patient. Please activate a license.")
+        }
         val visitId = visitDao.insertVisit(
             VisitEntity(
                 patientId = input.patientId,
