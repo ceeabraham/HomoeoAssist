@@ -20,6 +20,10 @@ Offline-first homeopathic clinical management system for Android.
 - Inventory stock entries with batch, expiry, supplier, low-stock and 30-day expiry alerts.
 - Daily, weekly, monthly and yearly reports for patients, visits, income, follow-ups, outstanding dues and most used remedies.
 
+## Phase 4
+
+- Offline prescription PDF export with clinic header, patient details, remedies, advice, review date and doctor signature.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.
@@ -49,4 +53,4 @@ python tools/train_intent_model.py
 
 Use synthetic or de-identified data for testing. Dr. Eahma supports reference only; the doctor makes the final clinical decision. Verify remedy relationships with a qualified homeopathic materia medica.
 
-PDF export and the full materia medica relationship library are planned for later phases.
+The full materia medica relationship library is planned for a later phase.

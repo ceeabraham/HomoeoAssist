@@ -1,5 +1,7 @@
 package com.homeoassist.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,11 +26,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.homeoassist.data.entity.FollowUpEntity
 import com.homeoassist.data.entity.PaymentEntity
 import com.homeoassist.data.entity.PrescriptionEntity
 import com.homeoassist.data.entity.VisitEntity
 import com.homeoassist.viewmodel.ClinicViewModel
+import com.homeoassist.viewmodel.PdfViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -155,6 +159,16 @@ fun PatientDetailScreen(
 ) {
     var patient by remember { mutableStateOf<com.homeoassist.data.entity.PatientEntity?>(null) }
     val visitDetails = remember { mutableStateListOf<VisitDetail>() }
+    val pdfViewModel: PdfViewModel = hiltViewModel()
+    val pdfMessage by pdfViewModel.message.collectAsState()
+    var pendingPdfVisitId by remember { mutableStateOf(0L) }
+    val pdfLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null && pendingPdfVisitId != 0L) {
+            pdfViewModel.exportPrescription(pendingPdfVisitId, uri)
+        }
+    }
 
     LaunchedEffect(patientId) {
         patient = viewModel.getPatient(patientId)
@@ -222,6 +236,18 @@ fun PatientDetailScreen(
                             modifier = Modifier.padding(top = 8.dp)
                         ) {
                             Text(if (detail.payment == null) "Add payment" else "Edit payment")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                pendingPdfVisitId = detail.visit.id
+                                pdfLauncher.launch("prescription-${detail.visit.id}.pdf")
+                            },
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            Text("Export PDF")
+                        }
+                        if (pdfMessage != null) {
+                            Text(pdfMessage.orEmpty(), modifier = Modifier.padding(top = 8.dp))
                         }
                     }
                 }
