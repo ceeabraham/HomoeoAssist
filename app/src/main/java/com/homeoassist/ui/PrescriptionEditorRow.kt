@@ -41,14 +41,19 @@ fun PrescriptionEditorRow(
                 onValueChange = { onChange(prescription.copy(quantityText = it)) },
                 singleLine = true
             )
-            if (prescription.potency == "Q" || prescription.remedyName.trim().endsWith("Q", ignoreCase = true)) {
-                DropdownField(
-                    label = "Water",
-                    value = prescription.temperature ?: "Normal water",
-                    options = listOf("Normal water", "Lukewarm water", "Hot water"),
-                    onValueChange = { onChange(prescription.copy(temperature = it)) }
-                )
-            }
+            val isMotherTincture = prescription.potency == "Q" || prescription.remedyName.trim().endsWith("Q", ignoreCase = true)
+            DropdownField(
+                label = "Water / instructions",
+                value = prescription.temperature ?: if (isMotherTincture) "Normal water" else "None",
+                options = if (isMotherTincture) {
+                    listOf("Normal water", "Lukewarm water", "Hot water")
+                } else {
+                    listOf("None", "Suck tablets", "Normal water", "Lukewarm water", "Hot water")
+                },
+                onValueChange = { value ->
+                    onChange(prescription.copy(temperature = value.takeUnless { it == "None" }))
+                }
+            )
             DropdownField(
                 label = "Administration",
                 value = prescription.administration,

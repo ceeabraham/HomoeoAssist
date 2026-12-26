@@ -35,6 +35,17 @@ class PrescriptionPdfTextTest {
                 timing = "Morning",
                 administration = "Before Food",
                 durationDays = 7
+            ),
+            PrescriptionEntity(
+                id = 2,
+                visitId = 1,
+                remedyName = "Nat Mur",
+                potency = "200",
+                quantityText = "4 pills",
+                temperature = "Suck tablets",
+                timing = "Morning",
+                administration = "Before Food",
+                durationDays = 7
             )
         )
 
@@ -46,6 +57,7 @@ class PrescriptionPdfTextTest {
         assertTrue(text.contains("Sulphur 30"))
         assertTrue(text.contains("4 pills"))
         assertTrue(text.contains("Lukewarm water"))
+        assertTrue(text.contains("Nat Mur 200 | 4 pills | Suck tablets"))
         assertTrue(text.contains(" | "))
         assertTrue(text.contains("Warm water"))
         assertTrue(text.contains("Dr. C. Abraham"))

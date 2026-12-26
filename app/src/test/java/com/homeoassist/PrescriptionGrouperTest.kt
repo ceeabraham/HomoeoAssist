@@ -7,6 +7,24 @@ import org.junit.Test
 
 class PrescriptionGrouperTest {
     @Test
+    fun includesSuckTabletsInstructionForPills() {
+        val groups = PrescriptionGrouper.group(
+            listOf(
+                PrescriptionInput(
+                    remedyName = "Sulphur",
+                    potency = "30",
+                    quantityText = "4 pills",
+                    temperature = "Suck tablets",
+                    timing = "Morning",
+                    administration = "Before Food"
+                )
+            )
+        )
+
+        assertEquals(listOf("Sulphur 30 | 4 pills | Suck tablets"), groups.single().remedies)
+    }
+
+    @Test
     fun groupsByTimingAndAdministration() {
         val prescriptions = listOf(
             PrescriptionInput(remedyName = "Sulphur", potency = "30", quantityText = "4 pills", timing = "Morning", administration = "Before Food"),
