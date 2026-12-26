@@ -20,6 +20,10 @@ Requirements: JDK 17 and Android SDK 35.
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+## CI
+
+GitHub Actions runs unit tests, the debug APK build and lint on pull requests and pushes to `main`. The debug APK is uploaded as a workflow artifact.
+
 ## Offline model
 
 `app/src/main/assets/dr_eahma_intent.tflite` is a small intent classifier trained on synthetic English and Tamil examples. It classifies the request intent; Dr. Eahma then uses local Room data and deterministic safety rules. The synthetic holdout accuracy is recorded in `tools/intent_model_metrics.json`.
