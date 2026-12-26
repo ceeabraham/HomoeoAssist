@@ -21,5 +21,12 @@ data class PatientEntity(
     val medicalHistory: String? = null,
     val familyHistory: String? = null,
     val pregnancyStatus: String? = null,
+    val emergencyContact: String? = null,
+    val occupation: String? = null,
+    val maritalStatus: String? = null,
+    val bloodGroup: String? = null,
+    val habits: String? = null,
+    val householdName: String? = null,
+    val photoUri: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 )

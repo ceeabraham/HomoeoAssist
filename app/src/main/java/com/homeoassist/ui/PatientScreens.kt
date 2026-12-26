@@ -1,6 +1,7 @@
 package com.homeoassist.ui
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -33,6 +34,7 @@ import com.homeoassist.data.entity.FollowUpEntity
 import com.homeoassist.data.entity.PaymentEntity
 import com.homeoassist.data.entity.PrescriptionEntity
 import com.homeoassist.data.entity.VisitEntity
+import com.homeoassist.pdf.PrescriptionPdfText
 import com.homeoassist.viewmodel.ClinicViewModel
 import com.homeoassist.viewmodel.PdfViewModel
 import kotlinx.coroutines.launch
@@ -93,6 +95,13 @@ fun AddPatientScreen(
     var medicalHistory by remember { mutableStateOf("") }
     var familyHistory by remember { mutableStateOf("") }
     var pregnancyStatus by remember { mutableStateOf("") }
+    var emergencyContact by remember { mutableStateOf("") }
+    var occupation by remember { mutableStateOf("") }
+    var maritalStatus by remember { mutableStateOf("Not specified") }
+    var bloodGroup by remember { mutableStateOf("Not specified") }
+    var habits by remember { mutableStateOf("") }
+    var householdName by remember { mutableStateOf("") }
+    var photoUri by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -101,6 +110,15 @@ fun AddPatientScreen(
         phoneNumber.length == 10 && phoneNumber.all { it.isDigit() } &&
         (age.isBlank() || age.all { it.isDigit() }) &&
         (age.isNotBlank() || dateOfBirth.isNotBlank())
+
+    val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            photoUri = uri.toString()
+        }
+    }
 
     AppScaffold(title = "Add patient", onBack = onBack) { modifier ->
         Column(
@@ -160,6 +178,28 @@ fun AddPatientScreen(
             LabeledField("Medical history", medicalHistory, { medicalHistory = it })
             LabeledField("Family history", familyHistory, { familyHistory = it })
             LabeledField("Pregnancy status", pregnancyStatus, { pregnancyStatus = it }, singleLine = true)
+            LabeledField("Emergency contact", emergencyContact, { emergencyContact = it }, singleLine = true)
+            LabeledField("Occupation", occupation, { occupation = it }, singleLine = true)
+            DropdownField(
+                label = "Marital status",
+                value = maritalStatus,
+                options = listOf("Not specified", "Single", "Married", "Divorced", "Widowed", "Other"),
+                onValueChange = { maritalStatus = it }
+            )
+            DropdownField(
+                label = "Blood group",
+                value = bloodGroup,
+                options = listOf("Not specified", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"),
+                onValueChange = { bloodGroup = it }
+            )
+            LabeledField("Habits", habits, { habits = it })
+            LabeledField("Household / family group", householdName, { householdName = it }, singleLine = true)
+            OutlinedButton(
+                onClick = { photoLauncher.launch(arrayOf("image/*")) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            ) {
+                Text(if (photoUri.isBlank()) "Choose patient photo" else "Photo selected")
+            }
             if (error != null) {
                 Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp))
             }
@@ -180,7 +220,14 @@ fun AddPatientScreen(
                                 allergies = allergies,
                                 medicalHistory = medicalHistory,
                                 familyHistory = familyHistory,
-                                pregnancyStatus = pregnancyStatus
+                                pregnancyStatus = pregnancyStatus,
+                                emergencyContact = emergencyContact,
+                                occupation = occupation,
+                                maritalStatus = maritalStatus,
+                                bloodGroup = bloodGroup,
+                                habits = habits,
+                                householdName = householdName,
+                                photoUri = photoUri
                             )
                             onSaved(id)
                         } catch (exception: Exception) {
@@ -217,6 +264,7 @@ fun PatientDetailScreen(
     var patient by remember { mutableStateOf<com.homeoassist.data.entity.PatientEntity?>(null) }
     val visitDetails = remember { mutableStateListOf<VisitDetail>() }
     val pdfViewModel: PdfViewModel = hiltViewModel()
+    val context = LocalContext.current
     val pdfMessage by pdfViewModel.message.collectAsState()
     var pendingPdfVisitId by remember { mutableStateOf(0L) }
     val pdfLauncher = rememberLauncherForActivityResult(
@@ -258,6 +306,17 @@ fun PatientDetailScreen(
                     Text("Allergies: ${item.allergies}", color = MaterialTheme.colorScheme.error)
                 }
                 if (!item.pregnancyStatus.isNullOrBlank()) Text("Pregnancy: ${item.pregnancyStatus}")
+                if (!item.emergencyContact.isNullOrBlank()) Text("Emergency contact: ${item.emergencyContact}")
+                if (!item.occupation.isNullOrBlank()) Text("Occupation: ${item.occupation}")
+                if (!item.maritalStatus.isNullOrBlank() && item.maritalStatus != "Not specified") {
+                    Text("Marital status: ${item.maritalStatus}")
+                }
+                if (!item.bloodGroup.isNullOrBlank() && item.bloodGroup != "Not specified") {
+                    Text("Blood group: ${item.bloodGroup}")
+                }
+                if (!item.habits.isNullOrBlank()) Text("Habits: ${item.habits}")
+                if (!item.householdName.isNullOrBlank()) Text("Household: ${item.householdName}")
+                if (!item.photoUri.isNullOrBlank()) Text("Photo attached")
             }
             OutlinedButton(onClick = onAddVisit, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
                 Text("Add visit")
@@ -309,6 +368,27 @@ fun PatientDetailScreen(
                             modifier = Modifier.padding(top = 8.dp)
                         ) {
                             Text("Export PDF")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val currentPatient = patient ?: return@OutlinedButton
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_SUBJECT, "Prescription - ${currentPatient.name}")
+                                    putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        PrescriptionPdfText.buildLines(
+                                            currentPatient,
+                                            detail.visit,
+                                            detail.prescriptions
+                                        ).joinToString("\n")
+                                    )
+                                }
+                                context.startActivity(Intent.createChooser(shareIntent, "Share prescription"))
+                            },
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            Text("Share / WhatsApp")
                         }
                         if (pdfMessage != null) {
                             Text(pdfMessage.orEmpty(), modifier = Modifier.padding(top = 8.dp))

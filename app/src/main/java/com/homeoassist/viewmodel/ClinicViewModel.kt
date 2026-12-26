@@ -70,7 +70,14 @@ class ClinicViewModel @Inject constructor(
         allergies: String?,
         medicalHistory: String?,
         familyHistory: String?,
-        pregnancyStatus: String?
+        pregnancyStatus: String?,
+        emergencyContact: String? = null,
+        occupation: String? = null,
+        maritalStatus: String? = null,
+        bloodGroup: String? = null,
+        habits: String? = null,
+        householdName: String? = null,
+        photoUri: String? = null
     ): Long = patientRepository.addPatient(
         name,
         gender,
@@ -81,7 +88,14 @@ class ClinicViewModel @Inject constructor(
         allergies,
         medicalHistory,
         familyHistory,
-        pregnancyStatus
+        pregnancyStatus,
+        emergencyContact,
+        occupation,
+        maritalStatus,
+        bloodGroup,
+        habits,
+        householdName,
+        photoUri
     )
 
     suspend fun getPatient(id: Long): PatientEntity? = patientRepository.getPatient(id)

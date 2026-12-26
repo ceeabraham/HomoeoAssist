@@ -11,7 +11,7 @@ object CsvExporter {
         payments: List<PaymentEntity>
     ): String = buildString {
         append("Patients\n")
-        append("id,patientNumber,name,gender,phone,allergies\n")
+        append("id,patientNumber,name,gender,phone,allergies,emergencyContact,occupation,maritalStatus,bloodGroup,habits,householdName,photoUri\n")
         patients.forEach { patient ->
             append(
                 listOf(
@@ -20,7 +20,14 @@ object CsvExporter {
                     patient.name,
                     patient.gender,
                     patient.phone.orEmpty(),
-                    patient.allergies.orEmpty()
+                    patient.allergies.orEmpty(),
+                    patient.emergencyContact.orEmpty(),
+                    patient.occupation.orEmpty(),
+                    patient.maritalStatus.orEmpty(),
+                    patient.bloodGroup.orEmpty(),
+                    patient.habits.orEmpty(),
+                    patient.householdName.orEmpty(),
+                    patient.photoUri.orEmpty()
                 ).joinToString(",") { escape(it) }
             )
             append("\n")

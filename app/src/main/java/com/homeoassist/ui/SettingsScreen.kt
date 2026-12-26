@@ -66,6 +66,11 @@ fun SettingsScreen(onBack: () -> Unit) {
     ) { uri ->
         if (uri != null) viewModel.exportCsv(uri)
     }
+    val excelLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ) { uri ->
+        if (uri != null) viewModel.exportExcel(uri)
+    }
 
     AppScaffold(title = "Settings", onBack = onBack) { modifier ->
         Column(modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
@@ -160,6 +165,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) {
                 Text("Export CSV")
+            }
+            OutlinedButton(
+                onClick = { excelLauncher.launch("homeoassist-export.xlsx") },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) {
+                Text("Export Excel")
             }
             OutlinedButton(
                 onClick = {

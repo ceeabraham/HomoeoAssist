@@ -32,7 +32,7 @@ import com.homeoassist.data.entity.VisitEntity
         ClinicalNoteEntity::class,
         FavouriteRemedyEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -48,10 +48,20 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         const val DATABASE_NAME = "homeoassist.db"
 
-        val MIGRATION_8_9 = object : Migration(8, 9) {
+        val MIGRATION_9_10 = object : Migration(9, 10) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE `inventory` RENAME TO `legacy_inventory`")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `emergencyContact` TEXT")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `occupation` TEXT")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `maritalStatus` TEXT")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `bloodGroup` TEXT")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `habits` TEXT")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `householdName` TEXT")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `photoUri` TEXT")
             }
+        }
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) = Unit
         }
 
         val MIGRATION_7_8 = object : Migration(7, 8) {
@@ -102,13 +112,7 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `inventory` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `remedyName` TEXT NOT NULL, `batchNumber` TEXT NOT NULL, `expiryDate` TEXT, `quantity` INTEGER NOT NULL, `lowStockThreshold` INTEGER NOT NULL, `supplier` TEXT, `purchaseDetails` TEXT, `createdAt` INTEGER NOT NULL)"
-                )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_inventory_remedyName` ON `inventory` (`remedyName`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_inventory_expiryDate` ON `inventory` (`expiryDate`)")
-            }
+            override fun migrate(db: SupportSQLiteDatabase) = Unit
         }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {

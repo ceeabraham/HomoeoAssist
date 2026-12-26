@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.homeoassist.data.repository.CsvExporter
+import com.homeoassist.data.repository.ExcelExporter
 import com.homeoassist.data.repository.PatientRepository
 import com.homeoassist.data.repository.PaymentRepository
 import com.homeoassist.data.repository.VisitRepository
@@ -52,6 +53,22 @@ class SettingsViewModel @Inject constructor(
                 )
                 context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) }
                 _message.value = "CSV exported"
+            } catch (exception: Exception) {
+                _message.value = exception.message
+            }
+        }
+    }
+
+    fun exportExcel(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val bytes = ExcelExporter.export(
+                    patients = patientRepository.getAllPatients(),
+                    visits = visitRepository.getAllVisits(),
+                    payments = paymentRepository.getAllPayments()
+                )
+                context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                _message.value = "Excel workbook exported"
             } catch (exception: Exception) {
                 _message.value = exception.message
             }

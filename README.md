@@ -55,6 +55,8 @@ Offline-first homeopathic clinical management system for Android.
 ## Phase 11
 
 - Add Patient form with calendar DOB picker, age-only option, country code list with default +91 India and 10-digit mobile validation, gender list, and mandatory name/mobile/age-or-DOB fields.
+- Add patient emergency contact, occupation, marital status, blood group, habits, household group and photo URI fields, including CSV/Excel export support.
+- Add prescription sharing through the Android share sheet for WhatsApp and other installed apps, plus Excel workbook export.
 
 ## Phase 12
 
@@ -79,7 +81,7 @@ Debug builds set `DEBUG_LICENSE_UNLOCK=true` for temporary full-feature testing.
 
 ## Clinical scope
 
-The app focuses on case taking, patient inward records, prescriptions, follow-up symptoms and improvement tracking, and offline Dr. Eahma reference checks. Inventory/stock management is not part of the app. Version 8 databases rename the old `inventory` table to `legacy_inventory` so existing data is preserved without exposing stock management or including it in clinical backups.
+The app focuses on case taking, patient inward records, prescriptions, follow-up symptoms and improvement tracking, and offline Dr. Eahma reference checks.
 
 Dr. Eahma checks configured duplicate, allergy, inimical and antidote relationships and shows complementary/follows-well references. These are reference aids only; the doctor must verify every remedy relationship with a qualified homeopathic materia medica.
 
@@ -91,7 +93,7 @@ Offline paid access uses that cached expiry: paid features remain available unti
 
 ## CI
 
-GitHub Actions runs unit tests, the debug APK build and lint on pull requests and pushes to `main`. The debug APK is uploaded as a workflow artifact.
+GitHub Actions runs unit tests, the debug APK build and lint on pull requests and pushes to `main`. The debug APK is uploaded as a workflow artifact. To also produce a signed release APK, add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` under GitHub Settings → Secrets and variables → Actions. The keystore is decoded only into the CI runner temporary directory and is never committed or printed. If these secrets are absent, CI skips the signed release artifact without failing the debug checks.
 
 ## Offline model
 

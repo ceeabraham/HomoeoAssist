@@ -30,7 +30,14 @@ class PatientRepository @Inject constructor(
         allergies: String?,
         medicalHistory: String?,
         familyHistory: String?,
-        pregnancyStatus: String?
+        pregnancyStatus: String?,
+        emergencyContact: String? = null,
+        occupation: String? = null,
+        maritalStatus: String? = null,
+        bloodGroup: String? = null,
+        habits: String? = null,
+        householdName: String? = null,
+        photoUri: String? = null
     ): Long {
         if (!licenseManager.canAddPatient(dao.count())) {
             throw IllegalStateException("Trial patient limit is 3. Please activate a license.")
@@ -48,7 +55,14 @@ class PatientRepository @Inject constructor(
                 allergies = allergies?.trim()?.ifEmpty { null },
                 medicalHistory = medicalHistory?.trim()?.ifEmpty { null },
                 familyHistory = familyHistory?.trim()?.ifEmpty { null },
-                pregnancyStatus = pregnancyStatus?.trim()?.ifEmpty { null }
+                pregnancyStatus = pregnancyStatus?.trim()?.ifEmpty { null },
+                emergencyContact = emergencyContact?.trim()?.ifEmpty { null },
+                occupation = occupation?.trim()?.ifEmpty { null },
+                maritalStatus = maritalStatus?.trim()?.ifEmpty { null },
+                bloodGroup = bloodGroup?.trim()?.ifEmpty { null },
+                habits = habits?.trim()?.ifEmpty { null },
+                householdName = householdName?.trim()?.ifEmpty { null },
+                photoUri = photoUri?.trim()?.ifEmpty { null }
             )
         )
     }
