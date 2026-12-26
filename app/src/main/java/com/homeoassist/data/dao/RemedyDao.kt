@@ -3,6 +3,7 @@ package com.homeoassist.data.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.homeoassist.data.entity.RemedyEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -25,6 +26,9 @@ interface RemedyDao {
 
     @Insert
     suspend fun insertAll(remedies: List<RemedyEntity>)
+
+    @Update
+    suspend fun updateRemedy(remedy: RemedyEntity)
 
     @Query("SELECT COUNT(*) FROM remedies")
     suspend fun count(): Int

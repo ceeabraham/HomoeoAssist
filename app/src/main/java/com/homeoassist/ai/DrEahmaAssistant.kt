@@ -46,7 +46,9 @@ class DrEahmaAssistant @Inject constructor(
                 if (remedy.antidotes.isNotBlank()) append("Antidotes: ${remedy.antidotes}\n")
                 if (remedy.inimical.isNotBlank()) append("Inimical: ${remedy.inimical}\n")
                 if (remedy.followsWell.isNotBlank()) append("Follows well: ${remedy.followsWell}\n")
-                append("Duration of action: ${remedy.durationOfAction}")
+                append("Duration of action: ${remedy.durationOfAction}\n")
+                if (remedy.miasm.isNotBlank()) append("Miasm: ${remedy.miasm}\n")
+                if (remedy.thermals.isNotBlank()) append("Thermals: ${remedy.thermals}")
             }
         )
     }
@@ -153,5 +155,5 @@ class DrEahmaAssistant @Inject constructor(
         SimpleDateFormat("dd MMM yyyy", Locale.US).format(Date(timestamp))
 
     private fun withDisclaimer(text: String) =
-        "$text\n\nDr. Eahma supports reference only; the doctor makes the final clinical decision."
+        "$text\n\nDr. Eahma supports reference only; the doctor makes the final clinical decision. Verify remedy relationships with a qualified homeopathic materia medica."
 }

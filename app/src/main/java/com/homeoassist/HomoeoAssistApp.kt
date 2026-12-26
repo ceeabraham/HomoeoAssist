@@ -20,8 +20,27 @@ class HomoeoAssistApp : Application() {
     override fun onCreate() {
         super.onCreate()
         applicationScope.launch {
-            if (database.remedyDao().count() == 0) {
-                database.remedyDao().insertAll(RemedySeed.items)
+            val existing = database.remedyDao().getAllRemedies().associateBy { it.name.lowercase() }
+            RemedySeed.items.forEach { seed ->
+                val current = existing[seed.name.lowercase()]
+                if (current == null) {
+                    database.remedyDao().insertAll(listOf(seed))
+                } else {
+                    database.remedyDao().updateRemedy(
+                        current.copy(
+                            aliases = seed.aliases,
+                            remedyType = seed.remedyType,
+                            keyNotes = seed.keyNotes,
+                            complementary = seed.complementary,
+                            antidotes = seed.antidotes,
+                            inimical = seed.inimical,
+                            followsWell = seed.followsWell,
+                            durationOfAction = seed.durationOfAction,
+                            miasm = seed.miasm,
+                            thermals = seed.thermals
+                        )
+                    )
+                }
             }
         }
     }

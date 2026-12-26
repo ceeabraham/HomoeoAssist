@@ -24,6 +24,11 @@ Offline-first homeopathic clinical management system for Android.
 
 - Offline prescription PDF export with clinic header, patient details, remedies, advice, review date and doctor signature.
 
+## Phase 5
+
+- Expanded offline remedy/materia medica library with traditional complementary, antidote, inimical, follows-well, duration, miasm and thermals references.
+- Existing installations update reference data automatically without duplicates.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.
@@ -53,4 +58,4 @@ python tools/train_intent_model.py
 
 Use synthetic or de-identified data for testing. Dr. Eahma supports reference only; the doctor makes the final clinical decision. Verify remedy relationships with a qualified homeopathic materia medica.
 
-The full materia medica relationship library is planned for a later phase.
+Further clinical validation and additional materia medica sources are planned for later phases. Traditional remedy relationships must be verified with a qualified homeopathic materia medica before prescribing.

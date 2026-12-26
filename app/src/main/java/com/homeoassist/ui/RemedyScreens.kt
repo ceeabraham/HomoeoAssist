@@ -30,6 +30,10 @@ fun RemediesScreen(viewModel: ClinicViewModel, onBack: () -> Unit) {
 
     AppScaffold(title = "Remedy reference", onBack = onBack) { modifier ->
         Column(modifier.padding(16.dp)) {
+            Text(
+                text = "Traditional reference only; verify relationships with a qualified homeopathic materia medica.",
+                style = MaterialTheme.typography.bodySmall
+            )
             LabeledField("Search remedies", query, { query = it }, singleLine = true)
             LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
                 items(filtered, key = { it.id }) { remedy ->
@@ -42,6 +46,9 @@ fun RemediesScreen(viewModel: ClinicViewModel, onBack: () -> Unit) {
                             if (remedy.antidotes.isNotBlank()) Text("Antidotes: ${remedy.antidotes}")
                             if (remedy.inimical.isNotBlank()) Text("Inimical: ${remedy.inimical}")
                             if (remedy.followsWell.isNotBlank()) Text("Follows well: ${remedy.followsWell}")
+                            Text("Duration of action: ${remedy.durationOfAction}")
+                            if (remedy.miasm.isNotBlank()) Text("Miasm: ${remedy.miasm}")
+                            if (remedy.thermals.isNotBlank()) Text("Thermals: ${remedy.thermals}")
                         }
                     }
                 }

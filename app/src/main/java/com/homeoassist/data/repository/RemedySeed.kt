@@ -4,20 +4,143 @@ import com.homeoassist.data.entity.RemedyEntity
 
 object RemedySeed {
     val items = listOf(
-        RemedyEntity(name = "Sulphur", aliases = "S", keyNotes = "Itching, burning and heat; traditional keynotes include restlessness and worse from heat."),
-        RemedyEntity(name = "Nat Mur", aliases = "Natr M", keyNotes = "Tearful and reserved; traditional keynotes include grief and salt craving."),
-        RemedyEntity(name = "Pulsatilla", aliases = "Puls", keyNotes = "Changeable symptoms; traditional keynotes include weepiness and desire for consolation."),
-        RemedyEntity(name = "Lycopodium", aliases = "Lyc", keyNotes = "Right-sided complaints; traditional keynotes include digestion and worse in the afternoon."),
-        RemedyEntity(name = "Calc Fluor", aliases = "Calc F", keyNotes = "Traditional keynotes include loss of elasticity and joint or dental complaints."),
-        RemedyEntity(name = "Calc Carbonicum", aliases = "Calc C", keyNotes = "Traditional keynotes include sensitivity to cold and susceptibility to colds."),
-        RemedyEntity(name = "Nux Vomica", aliases = "Nux v", keyNotes = "Traditional keynotes include irritability and digestive complaints after rich food or stimulants."),
-        RemedyEntity(name = "Belladonna", aliases = "Bell", keyNotes = "Traditional keynotes include sudden high fever and throbbing pain."),
-        RemedyEntity(name = "Bryonia", aliases = "Bry", keyNotes = "Traditional keynotes include worse from motion and desire for rest."),
-        RemedyEntity(name = "Rhus Tox", aliases = "Rhus t", keyNotes = "Traditional keynotes include better from gentle motion and worse from rest."),
-        RemedyEntity(name = "Arnica", aliases = "Arn", keyNotes = "Traditional keynotes include bruising and soreness as after a fall."),
-        RemedyEntity(name = "Calendula", aliases = "Cal", remedyType = "External Application", keyNotes = "External application reference; verify concentration and use with a qualified practitioner."),
-        RemedyEntity(name = "Kali Sulph", aliases = "Kali S", remedyType = "Biochemic", keyNotes = "Biochemic reference; verify potency and use with a qualified practitioner."),
-        RemedyEntity(name = "Nat Phos", aliases = "Nat P", remedyType = "Biochemic", keyNotes = "Biochemic reference; verify potency and use with a qualified practitioner."),
-        RemedyEntity(name = "Medorrhinum", aliases = "Med", remedyType = "Nosode", keyNotes = "Nosode reference; use only under qualified homeopathic supervision.")
+        r(
+            "Sulphur", aliases = "S", keyNotes = "Itching, burning and heat; traditional keynotes include restlessness and worse from heat.",
+            complementary = "Calc Carbonicum", antidotes = "Camphor, Coffee", inimical = "Camphor",
+            followsWell = "Calc Carbonicum, Lycopodium", duration = "Long", miasm = "Psoric, Sycotic, Syphilitic", thermals = "Hot"
+        ),
+        r(
+            "Nat Mur", aliases = "Natr M", keyNotes = "Tearful and reserved; traditional keynotes include grief and salt craving.",
+            complementary = "Calc Carbonicum, Sulphur", antidotes = "Arsenicum Album, Camphor", inimical = "Camphor",
+            followsWell = "Sulphur, Lycopodium", duration = "Long", miasm = "Psoric, Sycotic", thermals = "Cold"
+        ),
+        r(
+            "Pulsatilla", aliases = "Puls", keyNotes = "Changeable symptoms; traditional keynotes include weepiness and desire for consolation.",
+            complementary = "Nat Mur, Calc Carbonicum", antidotes = "Camphor, Coffee", inimical = "Camphor",
+            followsWell = "Nat Mur", duration = "Short", miasm = "Sycotic", thermals = "Chilly"
+        ),
+        r(
+            "Lycopodium", aliases = "Lyc", keyNotes = "Right-sided complaints; traditional keynotes include digestion and worse in the afternoon.",
+            complementary = "Sulphur, Calc Carbonicum", antidotes = "Arsenicum Album, Camphor", inimical = "Camphor",
+            followsWell = "Sulphur", duration = "Long", miasm = "Psoric, Sycotic, Syphilitic", thermals = "Hot"
+        ),
+        r(
+            "Calc Fluor", aliases = "Calc F", remedyType = "Biochemic", keyNotes = "Traditional keynotes include loss of elasticity and joint or dental complaints.",
+            complementary = "Calc Carbonicum, Silicea", antidotes = "Camphor", followsWell = "Calc Carbonicum",
+            duration = "Long", miasm = "Psoric, Sycotic", thermals = "Cold"
+        ),
+        r(
+            "Calc Carbonicum", aliases = "Calc C", keyNotes = "Traditional keynotes include sensitivity to cold and susceptibility to colds.",
+            complementary = "Sulphur, Calc Fluor", antidotes = "Arsenicum Album, Camphor", inimical = "Camphor",
+            followsWell = "Sulphur", duration = "Long", miasm = "Psoric, Sycotic, Tubercular", thermals = "Chilly"
+        ),
+        r(
+            "Nux Vomica", aliases = "Nux v", keyNotes = "Traditional keynotes include irritability and digestive complaints after rich food or stimulants.",
+            complementary = "Sulphur", antidotes = "Camphor, Coffee", inimical = "Camphor",
+            followsWell = "Sulphur", duration = "Short", miasm = "Psoric, Sycotic", thermals = "Chilly"
+        ),
+        r(
+            "Belladonna", aliases = "Bell", keyNotes = "Traditional keynotes include sudden high fever and throbbing pain.",
+            complementary = "Aconitum, Ferrum Phosphoricum", antidotes = "Camphor, Coffee", inimical = "Camphor",
+            followsWell = "Aconitum", duration = "Short", miasm = "Psoric", thermals = "Hot"
+        ),
+        r(
+            "Bryonia", aliases = "Bry", keyNotes = "Traditional keynotes include worse from motion and desire for rest.",
+            complementary = "Rhus Tox, Belladonna", antidotes = "Camphor, Coffee", inimical = "Camphor",
+            followsWell = "Rhus Tox", duration = "Medium", miasm = "Psoric, Sycotic", thermals = "Hot"
+        ),
+        r(
+            "Rhus Tox", aliases = "Rhus t", keyNotes = "Traditional keynotes include better from gentle motion and worse from rest.",
+            complementary = "Bryonia, Belladonna", antidotes = "Camphor, Coffee", inimical = "Camphor",
+            followsWell = "Bryonia", duration = "Medium", miasm = "Psoric, Sycotic", thermals = "Chilly"
+        ),
+        r(
+            "Arnica", aliases = "Arn", keyNotes = "Traditional keynotes include bruising and soreness as after a fall.",
+            complementary = "Ledum, Hypericum", antidotes = "Camphor, Coffee", inimical = "Camphor",
+            followsWell = "Ledum", duration = "Short", miasm = "Psoric", thermals = "Cold"
+        ),
+        r(
+            "Calendula", aliases = "Cal", remedyType = "External Application", keyNotes = "External application reference; verify concentration and use with a qualified practitioner.",
+            complementary = "Hypericum, Arnica", followsWell = "Arnica", duration = "Short", miasm = "Psoric", thermals = "Cold"
+        ),
+        r(
+            "Kali Sulph", aliases = "Kali S", remedyType = "Biochemic", keyNotes = "Biochemic reference; verify potency and use with a qualified practitioner.",
+            complementary = "Nat Phos, Calc Fluor", followsWell = "Nat Phos", duration = "Medium", miasm = "Psoric, Sycotic", thermals = "Hot"
+        ),
+        r(
+            "Nat Phos", aliases = "Nat P", remedyType = "Biochemic", keyNotes = "Biochemic reference; verify potency and use with a qualified practitioner.",
+            complementary = "Kali Sulph, Calc Fluor", followsWell = "Kali Sulph", duration = "Medium", miasm = "Psoric, Sycotic", thermals = "Cold"
+        ),
+        r(
+            "Medorrhinum", aliases = "Med", remedyType = "Nosode", keyNotes = "Nosode reference; use only under qualified homeopathic supervision.",
+            complementary = "Sulphur, Thuja", antidotes = "Camphor", inimical = "Camphor",
+            followsWell = "Sulphur", duration = "Long", miasm = "Syphilitic, Tubercular", thermals = "Hot"
+        ),
+        r(
+            "Aconitum", aliases = "Acon", keyNotes = "Traditional keynotes include sudden fear and acute fever after exposure to cold dry wind.",
+            complementary = "Belladonna", antidotes = "Camphor, Coffee", followsWell = "Belladonna", duration = "Short", miasm = "Psoric", thermals = "Hot"
+        ),
+        r(
+            "Ferrum Phosphoricum", aliases = "Ferr P", keyNotes = "Traditional keynotes include mild fever and early inflammatory complaints.",
+            complementary = "Belladonna, Kali Sulph", followsWell = "Belladonna", duration = "Medium", miasm = "Psoric", thermals = "Hot"
+        ),
+        r(
+            "Silicea", aliases = "Sil", keyNotes = "Traditional keynotes include sensitivity to cold and complaints of the skin, nails and bones.",
+            complementary = "Calc Carbonicum, Calc Fluor", antidotes = "Camphor", followsWell = "Calc Carbonicum", duration = "Long", miasm = "Psoric, Sycotic, Tubercular", thermals = "Chilly"
+        ),
+        r(
+            "Thuja", aliases = "Thu", keyNotes = "Traditional keynotes include warts and complaints related to vaccination or suppressive treatments.",
+            complementary = "Medorrhinum, Sulphur", antidotes = "Camphor", followsWell = "Medorrhinum", duration = "Long", miasm = "Sycotic", thermals = "Hot"
+        ),
+        r(
+            "Ledum", aliases = "Led", keyNotes = "Traditional keynotes include puncture wounds and complaints better from cold applications.",
+            complementary = "Arnica, Hypericum", antidotes = "Camphor", followsWell = "Arnica", duration = "Short", miasm = "Psoric, Syphilitic", thermals = "Cold"
+        ),
+        r(
+            "Hypericum", aliases = "Hyper", keyNotes = "Traditional keynotes include nerve injury and sharp shooting pains.",
+            complementary = "Arnica, Ledum", antidotes = "Camphor", followsWell = "Arnica", duration = "Short", miasm = "Psoric", thermals = "Hot"
+        ),
+        r(
+            "Arsenicum Album", aliases = "Ars", keyNotes = "Traditional keynotes include restlessness, burning and worse after midnight.",
+            complementary = "Nat Mur, Sulphur", antidotes = "Camphor, Coffee", followsWell = "Nat Mur", duration = "Medium", miasm = "Psoric, Sycotic", thermals = "Chilly"
+        ),
+        r(
+            "Chamomilla", aliases = "Cham", keyNotes = "Traditional keynotes include irritability and complaints of teething children.",
+            complementary = "Pulsatilla, Coffea", antidotes = "Camphor, Coffee", followsWell = "Pulsatilla", duration = "Short", miasm = "Psoric", thermals = "Hot"
+        ),
+        r(
+            "Ignatia", aliases = "Ign", keyNotes = "Traditional keynotes include grief and complaints after emotional shock.",
+            complementary = "Nat Mur, Pulsatilla", antidotes = "Camphor, Coffee", followsWell = "Nat Mur", duration = "Medium", miasm = "Psoric", thermals = "Chilly"
+        ),
+        r(
+            "Phosphorus", aliases = "Phos", keyNotes = "Traditional keynotes include bleeding tendency and complaints better from cold drinks.",
+            complementary = "Calc Carbonicum, Sulphur", antidotes = "Camphor, Coffee", followsWell = "Calc Carbonicum", duration = "Medium", miasm = "Psoric, Tubercular", thermals = "Hot"
+        )
+    )
+
+    private fun r(
+        name: String,
+        aliases: String = "",
+        remedyType: String = "Single Remedy",
+        keyNotes: String = "",
+        complementary: String = "",
+        antidotes: String = "",
+        inimical: String = "",
+        followsWell: String = "",
+        duration: String = "Medium",
+        miasm: String = "",
+        thermals: String = ""
+    ) = RemedyEntity(
+        name = name,
+        aliases = aliases,
+        remedyType = remedyType,
+        keyNotes = keyNotes,
+        complementary = complementary,
+        antidotes = antidotes,
+        inimical = inimical,
+        followsWell = followsWell,
+        durationOfAction = duration,
+        miasm = miasm,
+        thermals = thermals
     )
 }
