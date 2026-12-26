@@ -24,7 +24,9 @@ fun DashboardScreen(
     onPatients: () -> Unit,
     onAddPatient: () -> Unit,
     onRemedies: () -> Unit,
-    onDrEahma: () -> Unit
+    onDrEahma: () -> Unit,
+    onPayments: () -> Unit,
+    onSettings: () -> Unit
 ) {
     val patients by viewModel.patients.collectAsState()
     val remedies by viewModel.remedies.collectAsState()
@@ -51,6 +53,12 @@ fun DashboardScreen(
             }
             Button(onClick = onDrEahma, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Ask Dr. Eahma")
+            }
+            OutlinedButton(onClick = onPayments, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text("Payments & dues")
+            }
+            OutlinedButton(onClick = onSettings, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text("Settings & backup")
             }
             Text(
                 text = "Offline first. Dr. Eahma supports reference only; the doctor makes the final clinical decision.",

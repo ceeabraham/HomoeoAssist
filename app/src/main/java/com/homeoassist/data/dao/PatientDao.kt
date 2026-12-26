@@ -12,6 +12,9 @@ interface PatientDao {
     @Query("SELECT * FROM patients ORDER BY name")
     fun observePatients(): Flow<List<PatientEntity>>
 
+    @Query("SELECT * FROM patients")
+    suspend fun getAllPatients(): List<PatientEntity>
+
     @Query("SELECT * FROM patients WHERE id = :id")
     suspend fun getPatient(id: Long): PatientEntity?
 
@@ -20,6 +23,12 @@ interface PatientDao {
 
     @Insert
     suspend fun insertPatient(patient: PatientEntity): Long
+
+    @Insert
+    suspend fun insertAll(patients: List<PatientEntity>)
+
+    @Query("DELETE FROM patients")
+    suspend fun deleteAll()
 
     @Update
     suspend fun updatePatient(patient: PatientEntity)

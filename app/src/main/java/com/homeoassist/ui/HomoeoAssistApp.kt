@@ -15,6 +15,9 @@ private enum class AppScreen {
     AddPatient,
     PatientDetail,
     Visit,
+    Payment,
+    Payments,
+    Settings,
     Remedies,
     DrEahma
 }
@@ -25,6 +28,7 @@ fun HomoeoAssistApp() {
     val drEahmaViewModel: DrEahmaViewModel = hiltViewModel()
     var screen by remember { mutableStateOf(AppScreen.Dashboard) }
     var selectedPatientId by remember { mutableStateOf(0L) }
+    var selectedVisitId by remember { mutableStateOf(0L) }
 
     when (screen) {
         AppScreen.Dashboard -> DashboardScreen(
@@ -32,7 +36,9 @@ fun HomoeoAssistApp() {
             onPatients = { screen = AppScreen.Patients },
             onAddPatient = { screen = AppScreen.AddPatient },
             onRemedies = { screen = AppScreen.Remedies },
-            onDrEahma = { screen = AppScreen.DrEahma }
+            onDrEahma = { screen = AppScreen.DrEahma },
+            onPayments = { screen = AppScreen.Payments },
+            onSettings = { screen = AppScreen.Settings }
         )
         AppScreen.Patients -> PatientsScreen(
             viewModel = clinicViewModel,
@@ -55,13 +61,30 @@ fun HomoeoAssistApp() {
             viewModel = clinicViewModel,
             patientId = selectedPatientId,
             onBack = { screen = AppScreen.Patients },
-            onAddVisit = { screen = AppScreen.Visit }
+            onAddVisit = { screen = AppScreen.Visit },
+            onAddPayment = { id ->
+                selectedVisitId = id
+                screen = AppScreen.Payment
+            }
         )
         AppScreen.Visit -> VisitScreen(
             viewModel = clinicViewModel,
             patientId = selectedPatientId,
             onBack = { screen = AppScreen.PatientDetail },
             onSaved = { screen = AppScreen.PatientDetail }
+        )
+        AppScreen.Payment -> PaymentScreen(
+            viewModel = clinicViewModel,
+            visitId = selectedVisitId,
+            onBack = { screen = AppScreen.PatientDetail },
+            onSaved = { screen = AppScreen.PatientDetail }
+        )
+        AppScreen.Payments -> PaymentsScreen(
+            viewModel = clinicViewModel,
+            onBack = { screen = AppScreen.Dashboard }
+        )
+        AppScreen.Settings -> SettingsScreen(
+            onBack = { screen = AppScreen.Dashboard }
         )
         AppScreen.Remedies -> RemediesScreen(
             viewModel = clinicViewModel,

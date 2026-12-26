@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.homeoassist.data.entity.FollowUpEntity
+import com.homeoassist.data.entity.PaymentEntity
 import com.homeoassist.data.entity.PrescriptionEntity
 import com.homeoassist.data.entity.VisitEntity
 import com.homeoassist.viewmodel.ClinicViewModel
@@ -140,7 +141,8 @@ fun AddPatientScreen(
 private data class VisitDetail(
     val visit: VisitEntity,
     val prescriptions: List<PrescriptionEntity>,
-    val followUps: List<FollowUpEntity>
+    val followUps: List<FollowUpEntity>,
+    val payment: PaymentEntity?
 )
 
 @Composable
@@ -148,7 +150,8 @@ fun PatientDetailScreen(
     viewModel: ClinicViewModel,
     patientId: Long,
     onBack: () -> Unit,
-    onAddVisit: () -> Unit
+    onAddVisit: () -> Unit,
+    onAddPayment: (Long) -> Unit
 ) {
     var patient by remember { mutableStateOf<com.homeoassist.data.entity.PatientEntity?>(null) }
     val visitDetails = remember { mutableStateListOf<VisitDetail>() }
@@ -161,7 +164,8 @@ fun PatientDetailScreen(
                 VisitDetail(
                     visit = visit,
                     prescriptions = viewModel.getPrescriptions(visit.id),
-                    followUps = viewModel.getFollowUps(visit.id)
+                    followUps = viewModel.getFollowUps(visit.id),
+                    payment = viewModel.getPaymentForVisit(visit.id)
                 )
             )
         }
@@ -206,6 +210,18 @@ fun PatientDetailScreen(
                             detail.followUps.forEach { followUp ->
                                 Text("• ${followUp.symptom}: ${followUp.status}")
                             }
+                        }
+                        detail.payment?.let { payment ->
+                            Text(
+                                "Balance due: ${String.format(Locale.US, "₹%.2f", payment.balanceDue)}",
+                                color = if (payment.balanceDue > 0.0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { onAddPayment(detail.visit.id) },
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            Text(if (detail.payment == null) "Add payment" else "Edit payment")
                         }
                     }
                 }

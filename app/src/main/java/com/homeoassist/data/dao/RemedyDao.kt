@@ -28,4 +28,7 @@ interface RemedyDao {
 
     @Query("SELECT COUNT(*) FROM remedies")
     suspend fun count(): Int
+
+    @Query("DELETE FROM remedies")
+    suspend fun deleteAll()
 }

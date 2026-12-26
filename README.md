@@ -9,6 +9,12 @@ Offline-first homeopathic clinical management system for Android.
 - Dr. Eahma on-device TFLite intent classifier with local remedy lookup, previous-case search and prescription safety alerts.
 - No INTERNET permission; application data and inference stay on the device.
 
+## Phase 2
+
+- Payments and billing with consultation/medicine charges, discounts, amount paid, balance due and outstanding dues.
+- Four-digit PIN lock with Android Keystore encryption and biometric unlock when available.
+- AES-256-GCM encrypted JSON backup and restore through Android Keystore.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.
@@ -38,4 +44,4 @@ python tools/train_intent_model.py
 
 Use synthetic or de-identified data for testing. Dr. Eahma supports reference only; the doctor makes the final clinical decision. Verify remedy relationships with a qualified homeopathic materia medica.
 
-Payments, inventory, reports, PDF export, encrypted backup/restore, biometric/PIN lock and the full materia medica relationship library are planned for later phases.
+Inventory, reports, PDF export and the full materia medica relationship library are planned for later phases.

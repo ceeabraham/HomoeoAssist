@@ -1,19 +1,19 @@
 package com.homeoassist
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.homeoassist.ui.HomoeoAssistApp
+import androidx.fragment.app.FragmentActivity
 import com.homeoassist.ui.HomoeoAssistTheme
+import com.homeoassist.ui.SecurityGate
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             HomoeoAssistTheme {
-                HomoeoAssistApp()
+                SecurityGate()
             }
         }
     }

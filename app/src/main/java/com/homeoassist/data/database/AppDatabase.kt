@@ -2,13 +2,17 @@ package com.homeoassist.data.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.homeoassist.data.dao.FollowUpDao
 import com.homeoassist.data.dao.PatientDao
+import com.homeoassist.data.dao.PaymentDao
 import com.homeoassist.data.dao.PrescriptionDao
 import com.homeoassist.data.dao.RemedyDao
 import com.homeoassist.data.dao.VisitDao
 import com.homeoassist.data.entity.FollowUpEntity
 import com.homeoassist.data.entity.PatientEntity
+import com.homeoassist.data.entity.PaymentEntity
 import com.homeoassist.data.entity.PrescriptionEntity
 import com.homeoassist.data.entity.RemedyEntity
 import com.homeoassist.data.entity.VisitEntity
@@ -19,9 +23,10 @@ import com.homeoassist.data.entity.VisitEntity
         VisitEntity::class,
         PrescriptionEntity::class,
         FollowUpEntity::class,
-        RemedyEntity::class
+        RemedyEntity::class,
+        PaymentEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -30,8 +35,20 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun prescriptionDao(): PrescriptionDao
     abstract fun followUpDao(): FollowUpDao
     abstract fun remedyDao(): RemedyDao
+    abstract fun paymentDao(): PaymentDao
 
     companion object {
         const val DATABASE_NAME = "homeoassist.db"
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `payments` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `visitId` INTEGER NOT NULL, `consultationCharge` REAL NOT NULL, `medicineCharge` REAL NOT NULL, `discountPercent` REAL NOT NULL, `discountAmount` REAL NOT NULL, `amountPaid` REAL NOT NULL, `paymentMethod` TEXT NOT NULL, `paymentDate` INTEGER NOT NULL, `balanceDue` REAL NOT NULL, FOREIGN KEY(`visitId`) REFERENCES `visits`(`id`) ON DELETE CASCADE)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_payments_visitId` ON `payments` (`visitId`)"
+                )
+            }
+        }
     }
 }

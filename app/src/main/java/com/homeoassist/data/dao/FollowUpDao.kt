@@ -10,8 +10,17 @@ interface FollowUpDao {
     @Query("SELECT * FROM follow_ups WHERE visitId = :visitId")
     suspend fun getFollowUps(visitId: Long): List<FollowUpEntity>
 
+    @Query("SELECT * FROM follow_ups")
+    suspend fun getAllFollowUps(): List<FollowUpEntity>
+
     @Insert
     suspend fun insertFollowUp(followUp: FollowUpEntity): Long
+
+    @Insert
+    suspend fun insertAll(followUps: List<FollowUpEntity>)
+
+    @Query("DELETE FROM follow_ups")
+    suspend fun deleteAll()
 
     @Query("DELETE FROM follow_ups WHERE visitId = :visitId")
     suspend fun deleteForVisit(visitId: Long)
