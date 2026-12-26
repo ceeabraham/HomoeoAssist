@@ -2,6 +2,36 @@
 
 Offline-first homeopathic clinical management system for Android.
 
-## Status
+## Phase 1
 
-Initial repository setup. Application code will be added through pull requests.
+- Room offline storage for patients, visits, prescriptions, follow-ups and a remedy library.
+- Jetpack Compose screens for dashboard, patient management, visit entry, follow-up and remedy reference.
+- Dr. Eahma on-device TFLite intent classifier with local remedy lookup, previous-case search and prescription safety alerts.
+- No INTERNET permission; application data and inference stay on the device.
+
+## Build
+
+Requirements: JDK 17 and Android SDK 35.
+
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Offline model
+
+`app/src/main/assets/dr_eahma_intent.tflite` is a small intent classifier trained on synthetic English and Tamil examples. It classifies the request intent; Dr. Eahma then uses local Room data and deterministic safety rules. The synthetic holdout accuracy is recorded in `tools/intent_model_metrics.json`.
+
+To retrain with TensorFlow 2.17.1:
+
+```bash
+python tools/train_intent_model.py
+```
+
+## Safety and scope
+
+Use synthetic or de-identified data for testing. Dr. Eahma supports reference only; the doctor makes the final clinical decision. Verify remedy relationships with a qualified homeopathic materia medica.
+
+Payments, inventory, reports, PDF export, encrypted backup/restore, biometric/PIN lock and the full materia medica relationship library are planned for later phases.

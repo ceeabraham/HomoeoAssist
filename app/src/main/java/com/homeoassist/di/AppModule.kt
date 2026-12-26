@@ -1,0 +1,42 @@
+package com.homeoassist.di
+
+import android.content.Context
+import androidx.room.Room
+import com.homeoassist.data.dao.FollowUpDao
+import com.homeoassist.data.dao.PatientDao
+import com.homeoassist.data.dao.PrescriptionDao
+import com.homeoassist.data.dao.RemedyDao
+import com.homeoassist.data.dao.VisitDao
+import com.homeoassist.data.database.AppDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
+        Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.DATABASE_NAME)
+            .fallbackToDestructiveMigration()
+            .build()
+
+    @Provides
+    fun providePatientDao(database: AppDatabase): PatientDao = database.patientDao()
+
+    @Provides
+    fun provideVisitDao(database: AppDatabase): VisitDao = database.visitDao()
+
+    @Provides
+    fun providePrescriptionDao(database: AppDatabase): PrescriptionDao = database.prescriptionDao()
+
+    @Provides
+    fun provideFollowUpDao(database: AppDatabase): FollowUpDao = database.followUpDao()
+
+    @Provides
+    fun provideRemedyDao(database: AppDatabase): RemedyDao = database.remedyDao()
+}

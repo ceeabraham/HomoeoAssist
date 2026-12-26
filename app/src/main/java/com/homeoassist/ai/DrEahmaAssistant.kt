@@ -1,0 +1,157 @@
+package com.homeoassist.ai
+
+import com.homeoassist.data.dao.FollowUpDao
+import com.homeoassist.data.dao.PatientDao
+import com.homeoassist.data.dao.PrescriptionDao
+import com.homeoassist.data.dao.RemedyDao
+import com.homeoassist.data.dao.VisitDao
+import com.homeoassist.data.entity.RemedyEntity
+import com.homeoassist.data.entity.VisitEntity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class DrEahmaAssistant @Inject constructor(
+    private val classifier: IntentClassifier,
+    private val remedyDao: RemedyDao,
+    private val patientDao: PatientDao,
+    private val visitDao: VisitDao,
+    private val prescriptionDao: PrescriptionDao,
+    private val followUpDao: FollowUpDao
+) {
+    suspend fun answer(question: String): String {
+        val text = question.trim()
+        return when (classifier.classify(text)) {
+            DrEahmaIntent.REMEDY_REFERENCE -> remedyReference(text)
+            DrEahmaIntent.FOLLOW_UP -> followUpSuggestion()
+            DrEahmaIntent.SAFETY_CHECK -> safetyCheck(text)
+            DrEahmaIntent.SIMILAR_CASES -> similarCases(text)
+            DrEahmaIntent.GENERAL -> generalResponse()
+        }
+    }
+
+    private suspend fun remedyReference(question: String): String {
+        val remedies = remedyDao.getAllRemedies()
+        val remedy = findRemedy(question, remedies)
+            ?: return withDisclaimer("I could not find that remedy in the offline library. Please enter the remedy name exactly as listed.")
+        return withDisclaimer(
+            buildString {
+                append("${remedy.name} — ${remedy.remedyType}\n")
+                if (remedy.aliases.isNotBlank()) append("Aliases: ${remedy.aliases}\n")
+                if (remedy.keyNotes.isNotBlank()) append("Keynotes: ${remedy.keyNotes}\n")
+                if (remedy.complementary.isNotBlank()) append("Complementary: ${remedy.complementary}\n")
+                if (remedy.antidotes.isNotBlank()) append("Antidotes: ${remedy.antidotes}\n")
+                if (remedy.inimical.isNotBlank()) append("Inimical: ${remedy.inimical}\n")
+                if (remedy.followsWell.isNotBlank()) append("Follows well: ${remedy.followsWell}\n")
+                append("Duration of action: ${remedy.durationOfAction}")
+            }
+        )
+    }
+
+    private suspend fun followUpSuggestion(): String {
+        val visit = visitDao.recentVisits().firstOrNull()
+            ?: return withDisclaimer("There is no previous visit to review yet.")
+        val prescriptions = prescriptionDao.getPrescriptions(visit.id)
+        val followUps = followUpDao.getFollowUps(visit.id)
+        return withDisclaimer(
+            buildString {
+                append("Latest visit: ${formatDate(visit.visitDate)}\n")
+                append("Chief complaint: ${visit.chiefComplaint}\n")
+                if (prescriptions.isNotEmpty()) {
+                    append("Prescription: ")
+                    append(prescriptions.joinToString { "${it.remedyName} ${it.potency}" })
+                    append("\n")
+                }
+                if (followUps.isNotEmpty()) {
+                    append("Status: ")
+                    append(followUps.joinToString { "${it.symptom} — ${it.status}" })
+                    append("\n")
+                }
+                append("Suggested review: ask about improvement, aggravation, sleep, appetite and any new symptoms.")
+            }
+        )
+    }
+
+    private suspend fun safetyCheck(question: String): String {
+        val remedies = remedyDao.getAllRemedies()
+        val recentVisit = visitDao.recentVisits().firstOrNull()
+        val patient = recentVisit?.let { patientDao.getPatient(it.patientId) }
+        val savedPrescriptions = recentVisit?.let { prescriptionDao.getPrescriptions(it.id) }.orEmpty()
+        val mentioned = remedies.filter { remedy -> containsRemedy(question, remedy) }
+        val items = if (savedPrescriptions.isNotEmpty()) {
+            savedPrescriptions.map { PrescriptionSafetyInput(it.remedyName, it.potency) }
+        } else {
+            mentioned.map { PrescriptionSafetyInput(it.name, "") }
+        }
+        if (items.isEmpty()) {
+            return withDisclaimer("Enter a remedy or open a visit with prescriptions so I can check duplicates, allergies and configured incompatibilities.")
+        }
+        val remedyInfo = remedies.map { RemedySafetyInfo(it.name, it.inimical) }
+        val alerts = SafetyEngine.check(items, patient?.allergies, remedyInfo)
+        return if (alerts.isEmpty()) {
+            withDisclaimer("No duplicate, allergy or configured incompatibility alert was found. Verify pregnancy, sensitivity and the full case before prescribing.")
+        } else {
+            withDisclaimer(alerts.joinToString(separator = "\n") { "• $it" })
+        }
+    }
+
+    private suspend fun similarCases(question: String): String {
+        val keywords = extractKeywords(question)
+        if (keywords.isEmpty()) {
+            return withDisclaimer("Tell me the symptom or complaint to search previous cases.")
+        }
+        val matchingVisits = mutableListOf<VisitEntity>()
+        for (keyword in keywords) {
+            matchingVisits.addAll(visitDao.searchVisits(keyword))
+        }
+        val visits = matchingVisits.distinctBy { it.id }.take(3)
+        if (visits.isEmpty()) {
+            return withDisclaimer("No matching previous cases were found on this device.")
+        }
+        val lines = mutableListOf("Matching previous cases:")
+        for (visit in visits) {
+            val patient = patientDao.getPatient(visit.patientId)
+            val line = StringBuilder()
+            line.append("• ${patient?.name ?: "Patient #${visit.patientId}"}: ${visit.chiefComplaint}")
+            if (!visit.diagnosis.isNullOrBlank()) line.append("; diagnosis: ${visit.diagnosis}")
+            line.append(" (${formatDate(visit.visitDate)})")
+            lines.add(line.toString())
+        }
+        return withDisclaimer(lines.joinToString(separator = "\n"))
+    }
+
+    private fun generalResponse() = withDisclaimer(
+        "I can search the offline remedy library, review the latest follow-up, check prescription safety alerts and find similar previous cases."
+    )
+
+    private fun findRemedy(question: String, remedies: List<RemedyEntity>): RemedyEntity? =
+        remedies.firstOrNull { containsRemedy(question, it) }
+
+    private fun containsRemedy(question: String, remedy: RemedyEntity): Boolean {
+        val normalized = question.lowercase()
+        if (normalized.contains(remedy.name.lowercase())) return true
+        return remedy.aliases.split(',').any { alias ->
+            alias.isNotBlank() && normalized.contains(alias.trim().lowercase())
+        }
+    }
+
+    private fun extractKeywords(question: String): List<String> {
+        val stopWords = setOf(
+            "the", "with", "for", "show", "find", "search", "previous", "similar", "cases", "case",
+            "patient", "what", "tell", "me", "about", "and", "or", "in", "of", "to", "a", "an", "dr", "eahma"
+        )
+        return TextHasher.tokenize(question)
+            .filter { it.length >= 3 && it !in stopWords }
+            .distinct()
+            .take(4)
+    }
+
+    private fun formatDate(timestamp: Long): String =
+        SimpleDateFormat("dd MMM yyyy", Locale.US).format(Date(timestamp))
+
+    private fun withDisclaimer(text: String) =
+        "$text\n\nDr. Eahma supports reference only; the doctor makes the final clinical decision."
+}

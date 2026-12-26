@@ -1,0 +1,13 @@
+{
+  "labels": [
+    "REMEDY_REFERENCE",
+    "FOLLOW_UP",
+    "SAFETY_CHECK",
+    "SIMILAR_CASES",
+    "GENERAL"
+  ],
+  "test_accuracy": 0.9,
+  "test_cases": 20,
+  "model_bytes": 135176,
+  "dimensions": 2048
+}
