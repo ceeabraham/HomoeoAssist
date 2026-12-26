@@ -66,6 +66,12 @@ Offline-first homeopathic clinical management system for Android.
 
 - Quantity text box for drops/pills/tabs for all remedies, Q water dropdown (normal/lukewarm/hot water), and pipe-format prescription output in grouped view, patient detail and PDF.
 
+## Phase 14
+
+- Offline multi-repertory symptom search in Dr. Eahma with ranked remedy options, source names and matched rubric text.
+- A read-only on-device SQLite repertory database with 16 public-domain/CC0 sources, source quality metadata and conservative remedy-name resolution.
+- Tamil and English symptom routing without changing the existing intent classifier.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.
@@ -104,6 +110,12 @@ To retrain with TensorFlow 2.17.1:
 ```bash
 python tools/train_intent_model.py
 ```
+
+## Offline repertory
+
+Dr. Eahma routes explicit repertory requests and recognized symptom descriptions to `RepertoryRepository`. The repository searches the bundled SQLite FTS index on the device, ranks matching rubrics, and returns remedy options with their source repertories. Previous-case, safety, notes, favourites and remedy-reference requests continue through the existing intent classifier.
+
+The compressed asset is `app/src/main/assets/repertory_offline.db.bin`; no repertory network request is made. See [REPERTORY_SOURCES.md](REPERTORY_SOURCES.md) for attribution, included books, exclusions, quality limitations and regeneration instructions.
 
 ## Safety and scope
 

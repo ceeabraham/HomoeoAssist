@@ -37,7 +37,7 @@ fun DrEahmaScreen(viewModel: DrEahmaViewModel, onBack: () -> Unit) {
     AppScaffold(title = "Dr. Eahma", onBack = onBack) { modifier ->
         Column(modifier.padding(16.dp)) {
             Text(
-                text = "Offline on-device intent model with local remedy and case data. The doctor makes the final clinical decision.",
+                text = "Offline intent model with local remedy, case and multi-repertory data. The doctor makes the final clinical decision.",
                 style = MaterialTheme.typography.bodySmall
             )
             LazyColumn(
@@ -55,7 +55,7 @@ fun DrEahmaScreen(viewModel: DrEahmaViewModel, onBack: () -> Unit) {
                 if (messages.isEmpty()) {
                     item {
                         Text(
-                            text = "Ask about remedies, follow-up, safety alerts or previous similar cases.",
+                            text = "Ask about remedies, symptoms and repertory options, follow-up, safety alerts or previous similar cases.",
                             modifier = Modifier.padding(vertical = 16.dp)
                         )
                     }

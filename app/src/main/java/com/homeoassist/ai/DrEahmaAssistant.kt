@@ -1,5 +1,6 @@
 package com.homeoassist.ai
 
+import android.util.Log
 import com.homeoassist.data.dao.FollowUpDao
 import com.homeoassist.data.dao.PatientDao
 import com.homeoassist.data.dao.PrescriptionDao
@@ -8,11 +9,14 @@ import com.homeoassist.data.dao.VisitDao
 import com.homeoassist.data.entity.RemedyEntity
 import com.homeoassist.data.repository.ClinicalToolsRepository
 import com.homeoassist.data.entity.VisitEntity
+import com.homeoassist.repertory.RepertoryQuery
+import com.homeoassist.repertory.RepertoryRepository
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 
 @Singleton
 class DrEahmaAssistant @Inject constructor(
@@ -22,10 +26,14 @@ class DrEahmaAssistant @Inject constructor(
     private val visitDao: VisitDao,
     private val prescriptionDao: PrescriptionDao,
     private val followUpDao: FollowUpDao,
-    private val clinicalToolsRepository: ClinicalToolsRepository
+    private val clinicalToolsRepository: ClinicalToolsRepository,
+    private val repertoryRepository: RepertoryRepository
 ) {
     suspend fun answer(question: String): String {
         val text = question.trim()
+        if (RepertoryQuery.isRepertoryRequest(text)) {
+            return repertoryResponse(text)
+        }
         return when (classifier.classify(text)) {
             DrEahmaIntent.REMEDY_REFERENCE -> remedyReference(text)
             DrEahmaIntent.FOLLOW_UP -> followUpSuggestion()
@@ -193,9 +201,50 @@ class DrEahmaAssistant @Inject constructor(
         )
     }
 
+    private suspend fun repertoryResponse(question: String): String {
+        val result = try {
+            repertoryRepository.search(question, limit = 6)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.e(TAG, "Offline repertory request failed", error)
+            return withDisclaimer("The offline repertory could not be opened on this device. Your clinical records were not changed. Please try again.")
+        }
+        if (result.options.isEmpty()) {
+            return withDisclaimer("No matching repertory rubrics were found. Try a shorter symptom description, such as headache, cough, fever, anxiety or skin rash.")
+        }
+        return withDisclaimer(
+            buildString {
+                append("Offline repertory reference options:\n")
+                result.options.forEachIndexed { index, option ->
+                    append("${index + 1}. ${option.name}")
+                    if (option.sources.isNotEmpty()) {
+                        append(" — ${option.sources.take(2).joinToString(", ")}")
+                        if (option.sources.size > 2) append(" +${option.sources.size - 2} more")
+                    }
+                    append("\n")
+                    option.examples.firstOrNull()?.let { rubric ->
+                        append("   Match: ${rubric.text} (${rubric.section})\n")
+                    }
+                }
+                if (result.rubrics.isNotEmpty()) {
+                    append("\nMatched rubrics for verification:\n")
+                    result.rubrics.take(3).forEach { rubric ->
+                        append("• ${rubric.text} — ${rubric.sourceTitle}: ${rubric.section}\n")
+                    }
+                }
+                append("Historical repertory/OCR references only; verify the original text and the complete case before prescribing.")
+            }.trim()
+        )
+    }
+
     private fun generalResponse() = withDisclaimer(
-        "I can search the offline remedy library, review the latest follow-up, check prescription safety alerts, find similar previous cases, search clinical notes and favourite remedies."
+        "I can search the offline remedy library and multi-repertory symptom index, review the latest follow-up, check prescription safety alerts, find similar previous cases, search clinical notes and favourite remedies."
     )
+
+    private companion object {
+        const val TAG = "DrEahmaAssistant"
+    }
 
     private fun findRemedy(question: String, remedies: List<RemedyEntity>): RemedyEntity? =
         remedies.firstOrNull { containsRemedy(question, it) }
