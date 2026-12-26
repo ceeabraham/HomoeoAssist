@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.homeoassist.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -22,7 +23,7 @@ enum class LicenseTier {
 class LicenseManager @Inject constructor(@ApplicationContext private val context: Context) {
     val tier: Flow<LicenseTier> = context.licenseDataStore.data.map { preferences ->
         val key = preferences[LICENSE_KEY].orEmpty()
-        if (LICENSE_PATTERN.matches(key)) LicenseTier.PAID else LicenseTier.TRIAL
+        if (BuildConfig.DEBUG_LICENSE_UNLOCK || LICENSE_PATTERN.matches(key)) LicenseTier.PAID else LicenseTier.TRIAL
     }
 
     suspend fun saveLicenseKey(key: String) {

@@ -20,7 +20,11 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            buildConfigField("boolean", "DEBUG_LICENSE_UNLOCK", "true")
+        }
         release {
+            buildConfigField("boolean", "DEBUG_LICENSE_UNLOCK", "false")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -37,6 +41,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {

@@ -76,6 +76,8 @@ Requirements: JDK 17 and Android SDK 35.
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+Debug builds set `DEBUG_LICENSE_UNLOCK=true` for temporary feature testing. Release builds set it to `false` and keep the normal trial/paid licence checks. Disable this flag before distributing a release build.
+
 ## CI
 
 GitHub Actions runs unit tests, the debug APK build and lint on pull requests and pushes to `main`. The debug APK is uploaded as a workflow artifact.
