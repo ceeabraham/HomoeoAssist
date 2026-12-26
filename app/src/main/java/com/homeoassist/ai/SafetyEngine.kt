@@ -2,7 +2,8 @@ package com.homeoassist.ai
 
 data class PrescriptionSafetyInput(
     val remedyName: String,
-    val potency: String
+    val potency: String,
+    val timing: String = ""
 )
 
 data class RemedySafetyInfo(
@@ -14,7 +15,8 @@ object SafetyEngine {
     fun check(
         prescriptions: List<PrescriptionSafetyInput>,
         allergies: String?,
-        remedies: List<RemedySafetyInfo>
+        remedies: List<RemedySafetyInfo>,
+        pregnancy: Boolean = false
     ): List<String> {
         val alerts = linkedSetOf<String>()
         val valid = prescriptions.filter { it.remedyName.isNotBlank() }
@@ -27,6 +29,19 @@ object SafetyEngine {
         }
         if (highPotencyCount > 1) {
             alerts += "High potency repeat warning: 1M or higher potency is repeated."
+        }
+        val potencyGroups = valid.groupBy { it.potency.trim().uppercase() }
+        potencyGroups.forEach { (potency, rows) ->
+            if (potency.isNotBlank() && rows.size > 1) {
+                val differentRemedies = rows.map { it.remedyName.trim().lowercase() }.distinct().size > 1
+                val differentTimings = rows.map { it.timing.trim().lowercase() }.distinct().size > 1
+                if (differentRemedies || differentTimings) {
+                    alerts += "Duplicate potency warning: $potency is repeated across remedies or timings."
+                }
+            }
+        }
+        if (pregnancy && valid.any { it.potency.trim().uppercase() in setOf("1M", "10M", "CM") }) {
+            alerts += "Pregnancy warning: high potency remedy is prescribed to a pregnant patient."
         }
         val allergyText = allergies?.lowercase().orEmpty()
         valid.forEach { prescription ->

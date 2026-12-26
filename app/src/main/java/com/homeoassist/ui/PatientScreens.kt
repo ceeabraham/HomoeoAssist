@@ -87,6 +87,7 @@ fun AddPatientScreen(
     var allergies by remember { mutableStateOf("") }
     var medicalHistory by remember { mutableStateOf("") }
     var familyHistory by remember { mutableStateOf("") }
+    var pregnancyStatus by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -105,6 +106,7 @@ fun AddPatientScreen(
             LabeledField("Allergies", allergies, { allergies = it })
             LabeledField("Medical history", medicalHistory, { medicalHistory = it })
             LabeledField("Family history", familyHistory, { familyHistory = it })
+            LabeledField("Pregnancy status", pregnancyStatus, { pregnancyStatus = it }, singleLine = true)
             if (error != null) {
                 Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp))
             }
@@ -123,7 +125,8 @@ fun AddPatientScreen(
                                 address = address,
                                 allergies = allergies,
                                 medicalHistory = medicalHistory,
-                                familyHistory = familyHistory
+                                familyHistory = familyHistory,
+                                pregnancyStatus = pregnancyStatus
                             )
                             onSaved(id)
                         } catch (exception: Exception) {
@@ -199,6 +202,7 @@ fun PatientDetailScreen(
                 if (!item.allergies.isNullOrBlank()) {
                     Text("Allergies: ${item.allergies}", color = MaterialTheme.colorScheme.error)
                 }
+                if (!item.pregnancyStatus.isNullOrBlank()) Text("Pregnancy: ${item.pregnancyStatus}")
             }
             OutlinedButton(onClick = onAddVisit, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
                 Text("Add visit")

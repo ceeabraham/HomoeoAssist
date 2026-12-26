@@ -29,7 +29,7 @@ import com.homeoassist.data.entity.VisitEntity
         PaymentEntity::class,
         InventoryEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,6 +43,20 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "homeoassist.db"
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `mentalSymptoms` TEXT")
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `physicalGenerals` TEXT")
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `desiresAversions` TEXT")
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `modalities` TEXT")
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `investigations` TEXT")
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `aggravationLogger` TEXT")
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `ameliorationLogger` TEXT")
+                db.execSQL("ALTER TABLE `visits` ADD COLUMN `directionOfCure` TEXT")
+                db.execSQL("ALTER TABLE `patients` ADD COLUMN `pregnancyStatus` TEXT")
+            }
+        }
 
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {

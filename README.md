@@ -29,6 +29,13 @@ Offline-first homeopathic clinical management system for Android.
 - Expanded offline remedy/materia medica library with traditional complementary, antidote, inimical, follows-well, duration, miasm and thermals references.
 - Existing installations update reference data automatically without duplicates.
 
+## Phase 6
+
+- Full case-taking fields for mental symptoms, physical generals, desires/aversions, modalities and investigations.
+- Follow-up analytics with improvement percentage, aggravation/amelioration trackers, direction of cure and symptom trends.
+- Potency advisor with age, sensitivity, acute/chronic, past response and pathology-depth suggestions.
+- Additional pregnancy and duplicate-potency safety warnings.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.

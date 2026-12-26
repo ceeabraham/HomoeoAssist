@@ -25,6 +25,14 @@ data class VisitInput(
     val advice: String = "",
     val doctorNotes: String = "",
     val nextReview: String = "",
+    val mentalSymptoms: String = "",
+    val physicalGenerals: String = "",
+    val desiresAversions: String = "",
+    val modalities: String = "",
+    val investigations: String = "",
+    val aggravationLogger: String = "",
+    val ameliorationLogger: String = "",
+    val directionOfCure: String = "",
     val prescriptions: List<PrescriptionInput> = emptyList(),
     val followUps: List<FollowUpInput> = emptyList()
 )

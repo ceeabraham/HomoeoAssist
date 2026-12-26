@@ -61,6 +61,30 @@ class SafetyEngineTest {
     }
 
     @Test
+    fun detectsDuplicatePotencyAcrossTimings() {
+        val alerts = SafetyEngine.check(
+            prescriptions = listOf(
+                PrescriptionSafetyInput("A", "30", "Morning"),
+                PrescriptionSafetyInput("B", "30", "Night")
+            ),
+            allergies = null,
+            remedies = emptyList()
+        )
+        assertTrue(alerts.any { it.contains("Duplicate potency") })
+    }
+
+    @Test
+    fun detectsPregnancyHighPotencyWarning() {
+        val alerts = SafetyEngine.check(
+            prescriptions = listOf(PrescriptionSafetyInput("Sulphur", "1M")),
+            allergies = null,
+            remedies = emptyList(),
+            pregnancy = true
+        )
+        assertTrue(alerts.any { it.contains("Pregnancy warning") })
+    }
+
+    @Test
     fun allowsSingleUnmatchedRemedy() {
         val alerts = SafetyEngine.check(
             prescriptions = listOf(PrescriptionSafetyInput("Sulphur", "30")),

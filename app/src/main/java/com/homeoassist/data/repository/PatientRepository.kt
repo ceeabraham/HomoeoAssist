@@ -24,7 +24,8 @@ class PatientRepository @Inject constructor(private val dao: PatientDao) {
         address: String?,
         allergies: String?,
         medicalHistory: String?,
-        familyHistory: String?
+        familyHistory: String?,
+        pregnancyStatus: String?
     ): Long {
         val patientNumber = String.format(Locale.US, "NH-%04d", dao.count() + 1)
         return dao.insertPatient(
@@ -37,7 +38,8 @@ class PatientRepository @Inject constructor(private val dao: PatientDao) {
                 address = address?.trim()?.ifEmpty { null },
                 allergies = allergies?.trim()?.ifEmpty { null },
                 medicalHistory = medicalHistory?.trim()?.ifEmpty { null },
-                familyHistory = familyHistory?.trim()?.ifEmpty { null }
+                familyHistory = familyHistory?.trim()?.ifEmpty { null },
+                pregnancyStatus = pregnancyStatus?.trim()?.ifEmpty { null }
             )
         )
     }

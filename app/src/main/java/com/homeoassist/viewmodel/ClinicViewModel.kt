@@ -3,6 +3,8 @@ package com.homeoassist.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.homeoassist.data.entity.PatientEntity
+import com.homeoassist.data.repository.FollowUpAnalytics
+import com.homeoassist.data.repository.FollowUpAnalyticsData
 import com.homeoassist.data.repository.InventoryInput
 import com.homeoassist.data.repository.InventoryRepository
 import com.homeoassist.data.repository.PatientRepository
@@ -59,7 +61,8 @@ class ClinicViewModel @Inject constructor(
         address: String?,
         allergies: String?,
         medicalHistory: String?,
-        familyHistory: String?
+        familyHistory: String?,
+        pregnancyStatus: String?
     ): Long = patientRepository.addPatient(
         name,
         gender,
@@ -68,7 +71,8 @@ class ClinicViewModel @Inject constructor(
         address,
         allergies,
         medicalHistory,
-        familyHistory
+        familyHistory,
+        pregnancyStatus
     )
 
     suspend fun getPatient(id: Long): PatientEntity? = patientRepository.getPatient(id)
@@ -110,6 +114,11 @@ class ClinicViewModel @Inject constructor(
     suspend fun getAllPrescriptions() = visitRepository.getAllPrescriptions()
 
     suspend fun getAllFollowUps() = visitRepository.getAllFollowUps()
+
+    suspend fun buildFollowUpAnalytics(): FollowUpAnalyticsData = FollowUpAnalytics.generate(
+        followUps = getAllFollowUps(),
+        visits = getAllVisits()
+    )
 
     suspend fun buildReport(period: ReportPeriod): ReportData = ReportGenerator.generate(
         visits = getAllVisits(),

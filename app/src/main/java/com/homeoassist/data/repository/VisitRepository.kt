@@ -51,7 +51,15 @@ class VisitRepository @Inject constructor(
                 totality = input.totality.trim().ifEmpty { null },
                 advice = input.advice.trim().ifEmpty { null },
                 doctorNotes = input.doctorNotes.trim().ifEmpty { null },
-                nextReview = input.nextReview.trim().ifEmpty { null }
+                nextReview = input.nextReview.trim().ifEmpty { null },
+                mentalSymptoms = input.mentalSymptoms.trim().ifEmpty { null },
+                physicalGenerals = input.physicalGenerals.trim().ifEmpty { null },
+                desiresAversions = input.desiresAversions.trim().ifEmpty { null },
+                modalities = input.modalities.trim().ifEmpty { null },
+                investigations = input.investigations.trim().ifEmpty { null },
+                aggravationLogger = input.aggravationLogger.trim().ifEmpty { null },
+                ameliorationLogger = input.ameliorationLogger.trim().ifEmpty { null },
+                directionOfCure = input.directionOfCure.trim().ifEmpty { null }
             )
         )
         input.prescriptions.forEachIndexed { index, prescription ->

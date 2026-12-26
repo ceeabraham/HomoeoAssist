@@ -19,5 +19,6 @@ data class PatientEntity(
     val allergies: String? = null,
     val medicalHistory: String? = null,
     val familyHistory: String? = null,
+    val pregnancyStatus: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 )

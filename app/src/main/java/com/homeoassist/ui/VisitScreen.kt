@@ -42,6 +42,14 @@ fun VisitScreen(
     var diagnosis by remember { mutableStateOf("") }
     var miasm by remember { mutableStateOf("") }
     var totality by remember { mutableStateOf("") }
+    var mentalSymptoms by remember { mutableStateOf("") }
+    var physicalGenerals by remember { mutableStateOf("") }
+    var desiresAversions by remember { mutableStateOf("") }
+    var modalities by remember { mutableStateOf("") }
+    var investigations by remember { mutableStateOf("") }
+    var aggravationLogger by remember { mutableStateOf("") }
+    var ameliorationLogger by remember { mutableStateOf("") }
+    var directionOfCure by remember { mutableStateOf("") }
     var advice by remember { mutableStateOf("") }
     var doctorNotes by remember { mutableStateOf("") }
     var nextReview by remember { mutableStateOf("") }
@@ -57,9 +65,10 @@ fun VisitScreen(
         patient = viewModel.getPatient(patientId)
     }
 
-    val safetyInputs = prescriptions.map { PrescriptionSafetyInput(it.remedyName, it.potency) }
+    val safetyInputs = prescriptions.map { PrescriptionSafetyInput(it.remedyName, it.potency, it.timing) }
     val remedyInfo = remedies.map { RemedySafetyInfo(it.name, it.inimical) }
-    val safetyAlerts = SafetyEngine.check(safetyInputs, patient?.allergies, remedyInfo)
+    val pregnancy = patient?.pregnancyStatus?.lowercase()?.contains("pregnant") == true
+    val safetyAlerts = SafetyEngine.check(safetyInputs, patient?.allergies, remedyInfo, pregnancy)
 
     AppScaffold(title = "New visit", onBack = onBack) { modifier ->
         Column(
@@ -72,6 +81,14 @@ fun VisitScreen(
             LabeledField("Diagnosis", diagnosis, { diagnosis = it })
             LabeledField("Miasm", miasm, { miasm = it })
             LabeledField("Totality", totality, { totality = it })
+            LabeledField("Mental symptoms", mentalSymptoms, { mentalSymptoms = it })
+            LabeledField("Physical generals", physicalGenerals, { physicalGenerals = it })
+            LabeledField("Desires / aversions", desiresAversions, { desiresAversions = it })
+            LabeledField("Modalities", modalities, { modalities = it })
+            LabeledField("Investigations", investigations, { investigations = it })
+            LabeledField("Aggravation logger", aggravationLogger, { aggravationLogger = it })
+            LabeledField("Amelioration logger", ameliorationLogger, { ameliorationLogger = it })
+            LabeledField("Direction of cure", directionOfCure, { directionOfCure = it })
             LabeledField("Advice", advice, { advice = it })
             LabeledField("Doctor notes", doctorNotes, { doctorNotes = it })
             LabeledField("Next review", nextReview, { nextReview = it }, singleLine = true)
@@ -210,6 +227,14 @@ fun VisitScreen(
                                     diagnosis = diagnosis,
                                     miasm = miasm,
                                     totality = totality,
+                                    mentalSymptoms = mentalSymptoms,
+                                    physicalGenerals = physicalGenerals,
+                                    desiresAversions = desiresAversions,
+                                    modalities = modalities,
+                                    investigations = investigations,
+                                    aggravationLogger = aggravationLogger,
+                                    ameliorationLogger = ameliorationLogger,
+                                    directionOfCure = directionOfCure,
                                     advice = advice,
                                     doctorNotes = doctorNotes,
                                     nextReview = nextReview,

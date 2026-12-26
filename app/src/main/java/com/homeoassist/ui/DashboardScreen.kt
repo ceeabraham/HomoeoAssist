@@ -28,6 +28,8 @@ fun DashboardScreen(
     onPayments: () -> Unit,
     onInventory: () -> Unit,
     onReports: () -> Unit,
+    onFollowUpAnalytics: () -> Unit,
+    onPotencyAdvisor: () -> Unit,
     onSettings: () -> Unit
 ) {
     val patients by viewModel.patients.collectAsState()
@@ -64,6 +66,12 @@ fun DashboardScreen(
             }
             OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Reports")
+            }
+            OutlinedButton(onClick = onFollowUpAnalytics, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text("Follow-up analytics")
+            }
+            OutlinedButton(onClick = onPotencyAdvisor, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text("Potency advisor")
             }
             OutlinedButton(onClick = onSettings, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Settings & backup")

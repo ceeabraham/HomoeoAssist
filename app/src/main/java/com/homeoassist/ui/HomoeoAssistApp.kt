@@ -20,6 +20,8 @@ private enum class AppScreen {
     Inventory,
     InventoryForm,
     Reports,
+    FollowUpAnalytics,
+    PotencyAdvisor,
     Settings,
     Remedies,
     DrEahma
@@ -44,6 +46,8 @@ fun HomoeoAssistApp() {
             onPayments = { screen = AppScreen.Payments },
             onInventory = { screen = AppScreen.Inventory },
             onReports = { screen = AppScreen.Reports },
+            onFollowUpAnalytics = { screen = AppScreen.FollowUpAnalytics },
+            onPotencyAdvisor = { screen = AppScreen.PotencyAdvisor },
             onSettings = { screen = AppScreen.Settings }
         )
         AppScreen.Patients -> PatientsScreen(
@@ -109,6 +113,13 @@ fun HomoeoAssistApp() {
         )
         AppScreen.Reports -> ReportsScreen(
             viewModel = clinicViewModel,
+            onBack = { screen = AppScreen.Dashboard }
+        )
+        AppScreen.FollowUpAnalytics -> FollowUpAnalyticsScreen(
+            viewModel = clinicViewModel,
+            onBack = { screen = AppScreen.Dashboard }
+        )
+        AppScreen.PotencyAdvisor -> PotencyAdvisorScreen(
             onBack = { screen = AppScreen.Dashboard }
         )
         AppScreen.Settings -> SettingsScreen(

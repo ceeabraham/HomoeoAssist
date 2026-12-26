@@ -28,5 +28,13 @@ data class VisitEntity(
     val totality: String? = null,
     val advice: String? = null,
     val doctorNotes: String? = null,
-    val nextReview: String? = null
+    val nextReview: String? = null,
+    val mentalSymptoms: String? = null,
+    val physicalGenerals: String? = null,
+    val desiresAversions: String? = null,
+    val modalities: String? = null,
+    val investigations: String? = null,
+    val aggravationLogger: String? = null,
+    val ameliorationLogger: String? = null,
+    val directionOfCure: String? = null
 )
