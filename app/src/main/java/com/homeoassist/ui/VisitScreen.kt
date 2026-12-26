@@ -117,7 +117,7 @@ fun VisitScreen(
 
             SectionTitle("Grouped prescription")
             PrescriptionGrouper.group(prescriptions).forEach { group ->
-                Text("${group.timing} — ${group.administration}: ${group.remedies.joinToString(", ")}")
+                Text("${group.timing} | ${group.remedies.joinToString(" | ")} | ${group.administration}")
             }
 
             SectionTitle("Follow-up")

@@ -27,12 +27,16 @@ object PrescriptionPdfText {
         add("")
         add("Prescription:")
         prescriptions.forEachIndexed { index, prescription ->
-            add(
-                "${index + 1}. ${prescription.remedyName} ${prescription.potency} — " +
-                    "${prescription.timing}, ${prescription.administration}, ${prescription.durationDays} days"
-            )
-            if (prescription.drops != null) add("   Drops: ${prescription.drops}")
-            if (!prescription.temperature.isNullOrBlank()) add("   Temperature: ${prescription.temperature}")
+            val parts = mutableListOf("${prescription.remedyName} ${prescription.potency}")
+            if (!prescription.quantityText.isNullOrBlank()) {
+                parts += prescription.quantityText
+            } else if (prescription.drops != null) {
+                parts += "${prescription.drops} drops"
+            }
+            if (!prescription.temperature.isNullOrBlank()) parts += prescription.temperature
+            parts += prescription.timing
+            parts += prescription.administration
+            add("${index + 1}. ${parts.joinToString(" | ")}")
             if (!prescription.remarks.isNullOrBlank()) add("   Remarks: ${prescription.remarks}")
         }
         if (prescriptions.isEmpty()) add("No remedies recorded.")

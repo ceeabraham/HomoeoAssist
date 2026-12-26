@@ -30,8 +30,8 @@ class PrescriptionPdfTextTest {
                 visitId = 1,
                 remedyName = "Sulphur",
                 potency = "30",
-                drops = 10,
-                temperature = "Lukewarm",
+                quantityText = "4 pills",
+                temperature = "Lukewarm water",
                 timing = "Morning",
                 administration = "Before Food",
                 durationDays = 7
@@ -44,8 +44,9 @@ class PrescriptionPdfTextTest {
         assertTrue(text.contains("National Homoeo Medicals"))
         assertTrue(text.contains("Test Patient"))
         assertTrue(text.contains("Sulphur 30"))
-        assertTrue(text.contains("Drops: 10"))
-        assertTrue(text.contains("Temperature: Lukewarm"))
+        assertTrue(text.contains("4 pills"))
+        assertTrue(text.contains("Lukewarm water"))
+        assertTrue(text.contains(" | "))
         assertTrue(text.contains("Warm water"))
         assertTrue(text.contains("Dr. C. Abraham"))
         assertTrue(text.contains("Signature"))

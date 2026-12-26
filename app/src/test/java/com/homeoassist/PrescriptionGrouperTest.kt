@@ -9,15 +9,15 @@ class PrescriptionGrouperTest {
     @Test
     fun groupsByTimingAndAdministration() {
         val prescriptions = listOf(
-            PrescriptionInput(remedyName = "Sulphur", potency = "30", timing = "Morning", administration = "Before Food"),
-            PrescriptionInput(remedyName = "Nat Mur", potency = "200", timing = "Morning", administration = "Before Food"),
-            PrescriptionInput(remedyName = "Calc Fluor", potency = "6X", timing = "Night", administration = "After Food")
+            PrescriptionInput(remedyName = "Sulphur", potency = "30", quantityText = "4 pills", timing = "Morning", administration = "Before Food"),
+            PrescriptionInput(remedyName = "Nat Mur", potency = "200", quantityText = "4 tabs", timing = "Morning", administration = "Before Food"),
+            PrescriptionInput(remedyName = "Calc Fluor", potency = "6X", quantityText = "5 drops", temperature = "Lukewarm water", timing = "Night", administration = "After Food")
         )
 
         val groups = PrescriptionGrouper.group(prescriptions)
 
         assertEquals(2, groups.size)
         val morning = groups.first { it.timing == "Morning" }
-        assertEquals(listOf("Sulphur 30", "Nat Mur 200"), morning.remedies)
+        assertEquals(listOf("Sulphur 30 | 4 pills", "Nat Mur 200 | 4 tabs"), morning.remedies)
     }
 }

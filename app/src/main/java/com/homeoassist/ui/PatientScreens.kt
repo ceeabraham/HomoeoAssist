@@ -275,7 +275,12 @@ fun PatientDetailScreen(
                         if (detail.prescriptions.isNotEmpty()) {
                             Text("Prescription:", style = MaterialTheme.typography.titleSmall)
                             detail.prescriptions.forEach { prescription ->
-                                Text("• ${prescription.remedyName} ${prescription.potency} — ${prescription.timing}, ${prescription.durationDays} days")
+                                val parts = mutableListOf("${prescription.remedyName} ${prescription.potency}")
+                                if (!prescription.quantityText.isNullOrBlank()) parts += prescription.quantityText
+                                if (!prescription.temperature.isNullOrBlank()) parts += prescription.temperature
+                                parts += prescription.timing
+                                parts += prescription.administration
+                                Text("• ${parts.joinToString(" | ")}")
                             }
                         }
                         if (detail.followUps.isNotEmpty()) {

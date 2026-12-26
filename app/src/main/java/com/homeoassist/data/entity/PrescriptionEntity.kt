@@ -23,6 +23,7 @@ data class PrescriptionEntity(
     val remedyName: String,
     val potency: String,
     val drops: Int? = null,
+    val quantityText: String? = null,
     val temperature: String? = null,
     val administration: String = "Before Food",
     val timing: String = "Morning",

@@ -15,7 +15,14 @@ object PrescriptionGrouper {
                 GroupedPrescription(
                     timing = key.first,
                     administration = key.second,
-                    remedies = rows.map { "${it.remedyName} ${it.potency}" }
+                    remedies = rows.map { row ->
+                        buildString {
+                            append(row.remedyName)
+                            if (row.potency.isNotBlank()) append(" ${row.potency}")
+                            if (!row.quantityText.isNullOrBlank()) append(" | ${row.quantityText}")
+                            if (!row.temperature.isNullOrBlank()) append(" | ${row.temperature}")
+                        }
+                    }
                 )
             }
 }

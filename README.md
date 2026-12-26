@@ -61,6 +61,10 @@ Offline-first homeopathic clinical management system for Android.
 
 - Mother tincture (Q) remedy entries and prescription fields for drops and normal/lukewarm/hot temperature with timing and before/after food administration.
 
+## Phase 13
+
+- Quantity text box for drops/pills/tabs for all remedies, Q water dropdown (normal/lukewarm/hot water), and pipe-format prescription output in grouped view, patient detail and PDF.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.

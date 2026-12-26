@@ -75,6 +75,7 @@ class VisitRepository @Inject constructor(
                         remedyName = prescription.remedyName.trim(),
                         potency = prescription.potency.trim().ifEmpty { "30" },
                         drops = prescription.drops,
+                        quantityText = prescription.quantityText?.trim()?.ifEmpty { null },
                         temperature = prescription.temperature?.trim()?.ifEmpty { null },
                         administration = prescription.administration,
                         timing = prescription.timing,

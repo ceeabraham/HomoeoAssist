@@ -4,6 +4,7 @@ data class PrescriptionInput(
     val remedyName: String = "",
     val potency: String = "30",
     val drops: Int? = null,
+    val quantityText: String? = null,
     val temperature: String? = null,
     val administration: String = "Before Food",
     val timing: String = "Morning",
