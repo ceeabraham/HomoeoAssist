@@ -31,7 +31,7 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
         val db = database()
         val sourceList = cachedSources ?: loadSources(db).also { cachedSources = it }
         val matchQuery = RepertoryQuery.matchQuery(terms)
-        val candidates = sourceList.flatMap { source ->
+        val matches = sourceList.flatMap { source ->
             val broadMatches = loadCandidates(db, matchQuery, source.id, CANDIDATES_PER_SOURCE)
             val specificMatches = terms.take(MAX_SPECIFIC_TERMS).flatMap { term ->
                 loadCandidates(
@@ -42,6 +42,11 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
                 )
             }
             (broadMatches + specificMatches).distinctBy { it.id }
+        }
+        val candidates = if (matches.isEmpty()) {
+            loadFallbackCandidates(db, sourceList, terms)
+        } else {
+            matches
         }
         val links = loadLinks(db, candidates.map { it.id })
         RepertoryRanker.rank(candidates, links, terms, limit.coerceAtLeast(1), query)
@@ -146,25 +151,64 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
         return result
     }
 
+    private fun loadFallbackCandidates(
+        db: SQLiteDatabase,
+        sources: List<RepertorySource>,
+        terms: List<String>
+    ): List<RepertoryCandidate> = sources.flatMap { source ->
+        terms.take(MAX_SPECIFIC_TERMS).flatMap { term ->
+            loadCandidates(db, "$term*", source.id, SPECIFIC_CANDIDATES_PER_TERM) +
+                loadLikeCandidates(db, term, source.id, SPECIFIC_CANDIDATES_PER_TERM)
+        }
+    }.distinctBy { it.id }
+
     private fun loadCandidates(
         db: SQLiteDatabase,
         matchQuery: String,
         sourceId: String,
         limit: Int
+    ): List<RepertoryCandidate> = readCandidates(
+        db,
+        """
+        SELECT r.id, r.source_id, s.title AS source_title, r.section, r.parent, r.text, f.rank
+        FROM rubrics_fts f
+        JOIN rubrics r ON r.id = f.rowid
+        JOIN sources s ON s.id = r.source_id
+        WHERE rubrics_fts MATCH ? AND r.source_id = ?
+        ORDER BY rank
+        LIMIT ?
+        """.trimIndent(),
+        arrayOf(matchQuery, sourceId, limit.toString())
+    )
+
+    private fun loadLikeCandidates(
+        db: SQLiteDatabase,
+        term: String,
+        sourceId: String,
+        limit: Int
     ): List<RepertoryCandidate> {
-        val result = mutableListOf<RepertoryCandidate>()
-        db.rawQuery(
+        val pattern = "%$term%"
+        return readCandidates(
+            db,
             """
-            SELECT r.id, r.source_id, s.title AS source_title, r.section, r.parent, r.text, f.rank
-            FROM rubrics_fts f
-            JOIN rubrics r ON r.id = f.rowid
+            SELECT r.id, r.source_id, s.title AS source_title, r.section, r.parent, r.text, 0.0 AS rank
+            FROM rubrics r
             JOIN sources s ON s.id = r.source_id
-            WHERE rubrics_fts MATCH ? AND r.source_id = ?
-            ORDER BY rank
+            WHERE r.source_id = ? AND (r.text LIKE ? OR r.section LIKE ? OR r.parent LIKE ?)
+            ORDER BY r.id
             LIMIT ?
             """.trimIndent(),
-            arrayOf(matchQuery, sourceId, limit.toString())
-        ).use { cursor ->
+            arrayOf(sourceId, pattern, pattern, pattern, limit.toString())
+        )
+    }
+
+    private fun readCandidates(
+        db: SQLiteDatabase,
+        query: String,
+        args: Array<String>
+    ): List<RepertoryCandidate> {
+        val result = mutableListOf<RepertoryCandidate>()
+        db.rawQuery(query, args).use { cursor ->
             while (cursor.moveToNext()) {
                 result.add(
                     RepertoryCandidate(

@@ -113,7 +113,7 @@ python tools/train_intent_model.py
 
 ## Offline repertory
 
-Dr. Eahma routes explicit repertory requests and recognized symptom descriptions to `RepertoryRepository`. The repository searches the bundled SQLite FTS index on the device, ranks matching rubrics, and returns remedy options with their source repertories. Previous-case, safety, notes, favourites and remedy-reference requests continue through the existing intent classifier.
+Dr. Eahma routes explicit repertory requests and natural-language symptom descriptions to `RepertoryRepository`. The repository parses conversational wording and symptom synonyms, searches the bundled SQLite FTS index on the device with prefix/LIKE fallback, ranks matching rubrics, and returns remedy options with their source repertories. Exact rubric wording is not required. Previous-case, safety, notes, favourites and remedy-reference requests continue through the existing intent classifier.
 
 The compressed asset is `app/src/main/assets/repertory_offline.db.bin`; no repertory network request is made. See [REPERTORY_SOURCES.md](REPERTORY_SOURCES.md) for attribution, included books, exclusions, quality limitations and regeneration instructions.
 

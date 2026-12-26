@@ -8,6 +8,7 @@ import com.homeoassist.data.dao.RemedyDao
 import com.homeoassist.data.dao.VisitDao
 import com.homeoassist.data.entity.RemedyEntity
 import com.homeoassist.data.repository.ClinicalToolsRepository
+import com.homeoassist.data.repository.RemedySeed
 import com.homeoassist.data.entity.VisitEntity
 import com.homeoassist.repertory.RepertoryQuery
 import com.homeoassist.repertory.RepertoryRepository
@@ -34,7 +35,13 @@ class DrEahmaAssistant @Inject constructor(
         if (RepertoryQuery.isRepertoryRequest(text)) {
             return repertoryResponse(text)
         }
-        return when (classifier.classify(text)) {
+        val intent = try {
+            classifier.classify(text)
+        } catch (error: Exception) {
+            Log.e(TAG, "Intent classification failed; using offline fallback", error)
+            return offlineFallback(text)
+        }
+        return when (intent) {
             DrEahmaIntent.REMEDY_REFERENCE -> remedyReference(text)
             DrEahmaIntent.FOLLOW_UP -> followUpSuggestion()
             DrEahmaIntent.SAFETY_CHECK -> safetyCheck(text)
@@ -42,12 +49,19 @@ class DrEahmaAssistant @Inject constructor(
             DrEahmaIntent.CLINICAL_NOTES -> clinicalNotesResponse()
             DrEahmaIntent.FAVOURITES -> favouritesResponse()
             DrEahmaIntent.KNOWLEDGE_SEARCH -> knowledgeSearch(text)
-            DrEahmaIntent.GENERAL -> generalResponse()
+            DrEahmaIntent.GENERAL -> generalOrClinicalResponse(text)
         }
     }
 
     private suspend fun remedyReference(question: String): String {
-        val remedies = remedyDao.getAllRemedies()
+        val remedies = try {
+            remedyDao.getAllRemedies().ifEmpty { RemedySeed.items }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w(TAG, "Remedy database unavailable; using bundled reference", error)
+            RemedySeed.items
+        }
         val remedy = findRemedy(question, remedies)
             ?: return withDisclaimer("I could not find that remedy in the offline library. Please enter the remedy name exactly as listed.")
         return withDisclaimer(
@@ -211,7 +225,7 @@ class DrEahmaAssistant @Inject constructor(
             return withDisclaimer("The offline repertory request could not be completed on this device. Your clinical records were not changed. Please try again.")
         }
         if (result.options.isEmpty()) {
-            return withDisclaimer("No matching repertory rubrics were found. Try a shorter symptom description, such as headache, cough, fever, anxiety or skin rash.")
+            return withDisclaimer("I could not find a matching repertory reference. Describe the symptoms in your own words, such as headache with nausea, cough since two days, or வயிற்று வலி.")
         }
         return withDisclaimer(
             buildString {
@@ -236,6 +250,22 @@ class DrEahmaAssistant @Inject constructor(
                 append("Historical repertory/OCR references only; verify the original text and the complete case before prescribing.")
             }.trim()
         )
+    }
+
+    private suspend fun offlineFallback(text: String): String = generalOrClinicalResponse(text)
+
+    private suspend fun generalOrClinicalResponse(text: String): String {
+        if (RepertoryQuery.isGeneralQuery(text)) {
+            return generalResponse()
+        }
+        val remedy = findRemedy(text, RemedySeed.items)
+        if (remedy != null && RepertoryQuery.isClinicalDescription(text)) {
+            return remedyReference(text)
+        }
+        if (RepertoryQuery.isClinicalDescription(text)) {
+            return repertoryResponse(text)
+        }
+        return generalResponse()
     }
 
     private fun generalResponse() = withDisclaimer(

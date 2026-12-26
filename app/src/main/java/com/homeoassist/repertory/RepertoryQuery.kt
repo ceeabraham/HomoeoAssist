@@ -7,7 +7,11 @@ object RepertoryQuery {
         "a", "an", "and", "are", "about", "at", "case", "cases", "dr", "eahma",
         "find", "for", "from", "i", "in", "is", "me", "my", "of", "on", "or",
         "patient", "remedies", "remedy", "repertory", "search", "show", "similar",
-        "suggest", "suggestion", "tell", "the", "to", "want", "what", "with"
+        "suggest", "suggestion", "tell", "the", "to", "want", "what", "with",
+        "am", "can", "could", "day", "days", "do", "does", "feel", "feeling",
+        "give", "having", "have", "help", "how", "need", "please", "since",
+        "suffer", "suffering", "symptom", "symptoms", "thank", "you", "your",
+        "two", "three", "four", "five", "week", "weeks", "month", "months", "year", "years"
     )
 
     private val tamilSynonyms = mapOf(
@@ -40,6 +44,28 @@ object RepertoryQuery {
         "மாதவிடாய்" to listOf("menses", "menstrual")
     )
 
+    private val tokenAliases = mapOf(
+        "headaches" to "headache",
+        "coughs" to "cough",
+        "fevers" to "fever",
+        "pains" to "pain",
+        "ulcers" to "ulcer",
+        "rashes" to "rash",
+        "nauseous" to "nausea",
+        "diarrhoea" to "diarrhea",
+        "backache" to "back",
+        "pyrexia" to "fever",
+        "coughing" to "cough",
+        "aching" to "pain",
+        "vomit" to "vomiting",
+        "emesis" to "vomiting",
+        "pruritus" to "itching",
+        "anxious" to "anxiety",
+        "ulceration" to "ulcer",
+        "arthritis" to "joint",
+        "gastric" to "stomach"
+    )
+
     private val englishSynonyms = mapOf(
         "migraine" to listOf("migraine", "headache"),
         "cold" to listOf("cold", "coryza"),
@@ -65,16 +91,64 @@ object RepertoryQuery {
         "remedy details", "tell me about"
     )
 
+    private val generalQueries = setOf(
+        "hello", "hi", "hey", "namaste", "thank you", "thanks", "good morning", "good evening",
+        "what can you do", "who are you", "how can i use this app", "how does this work",
+        "what features are available", "help please"
+    )
+
+    private val generalPhraseCues = listOf(
+        "what can you do", "who are you", "how can i use", "how does this work",
+        "what features", "help me", "i need help", "i have a question"
+    )
+
+    private val clinicalLanguageMarkers = setOf(
+        "have", "having", "suffer", "suffering", "since", "feel", "feeling",
+        "symptom", "symptoms", "complaint", "complaints", "pain", "ache"
+    )
+
+    fun isGeneralQuery(query: String): Boolean {
+        val normalized = query.lowercase().trim()
+        return normalized in generalQueries || generalPhraseCues.any { normalized.contains(it) }
+    }
+
+    fun isClinicalDescription(query: String): Boolean {
+        if (isGeneralQuery(query) || nonRepertoryCues.any { query.lowercase().contains(it) }) {
+            return false
+        }
+        if (isRepertoryRequest(query)) {
+            return true
+        }
+        val contentTokens = tokenize(query)
+            .filter { it.length >= 2 && it !in stopWords }
+            .toSet()
+        if (contentTokens.size != 1) {
+            return false
+        }
+        val normalized = query.lowercase().trim()
+        val isQuestion = normalized.startsWith("what ") || normalized.startsWith("how ") ||
+            normalized.startsWith("why ") || normalized.contains("?")
+        return !isQuestion
+    }
+
     fun isRepertoryRequest(query: String): Boolean {
-        val normalized = query.lowercase()
+        val normalized = query.lowercase().trim()
         if (normalized.contains("repertor") || normalized.contains("ரெபர்டரி")) {
             return true
+        }
+        if (isGeneralQuery(query)) {
+            return false
         }
         if (nonRepertoryCues.any { normalized.contains(it) }) {
             return false
         }
         val tokens = tokenize(query).toSet()
-        return tokens.any { token -> token in englishSymptomTerms || token in tamilSynonyms }
+        if (tokens.any { token -> token in englishSymptomTerms || token in tamilSynonyms || token in tokenAliases }) {
+            return true
+        }
+        val hasClinicalLanguage = tokens.any { it in clinicalLanguageMarkers }
+        val hasContent = tokens.any { it !in stopWords && it !in clinicalLanguageMarkers }
+        return hasClinicalLanguage && hasContent
     }
 
     fun tokenize(value: String): List<String> = tokenRegex.findAll(value.lowercase())
@@ -84,7 +158,8 @@ object RepertoryQuery {
     fun terms(query: String): List<String> = tokenize(query)
         .filter { it.length >= 2 && it !in stopWords }
         .flatMap { token ->
-            tamilSynonyms[token] ?: englishSynonyms[token] ?: listOf(token)
+            val normalizedToken = tokenAliases[token] ?: token
+            tamilSynonyms[normalizedToken] ?: englishSynonyms[normalizedToken] ?: listOf(normalizedToken)
         }
         .filter { term -> term.all { character -> character in 'a'..'z' || character in '0'..'9' } }
         .distinct()

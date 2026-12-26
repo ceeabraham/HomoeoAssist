@@ -26,9 +26,38 @@ class RepertoryQueryTest {
     }
 
     @Test
+    fun distinguishesClinicalDescriptionsFromGeneralQueries() {
+        assertTrue(RepertoryQuery.isClinicalDescription("lump"))
+        assertTrue(RepertoryQuery.isClinicalDescription("Aconite"))
+        assertFalse(RepertoryQuery.isClinicalDescription("Find previous similar cases with cough"))
+        assertTrue(RepertoryQuery.isGeneralQuery("What can you do"))
+        assertFalse(RepertoryQuery.isRepertoryRequest("Aconite"))
+    }
+
+    @Test
     fun expandsTamilSymptomsAndBuildsSafeFtsQuery() {
         assertEquals(listOf("headache", "head"), RepertoryQuery.terms("தலைவலி"))
         assertEquals("\"migraine\" OR \"headache\"", RepertoryQuery.matchQuery(listOf("migraine", "headache")))
+    }
+
+    @Test
+    fun understandsNaturalLanguageSentences() {
+        assertTrue(RepertoryQuery.isRepertoryRequest("I have a headache since two days"))
+        assertTrue(RepertoryQuery.isRepertoryRequest("I am suffering from a lump"))
+        assertTrue(RepertoryQuery.isRepertoryRequest("எனக்கு தலைவலி மற்றும் காய்ச்சல்"))
+        assertEquals(
+            listOf("headache", "nausea", "dizziness", "vertigo"),
+            RepertoryQuery.terms("I have a headache since two days with nausea and dizziness")
+        )
+        assertEquals(
+            listOf("headache", "head", "fever", "chill"),
+            RepertoryQuery.terms("எனக்கு தலைவலி மற்றும் காய்ச்சல்")
+        )
+        assertTrue(RepertoryQuery.isRepertoryRequest("pyrexia"))
+        assertEquals(listOf("fever"), RepertoryQuery.terms("pyrexia"))
+        assertEquals(listOf("pain"), RepertoryQuery.terms("aching"))
+        assertFalse(RepertoryQuery.isRepertoryRequest("How does this work"))
+        assertFalse(RepertoryQuery.isRepertoryRequest("I have a question about Sulphur"))
     }
 
     @Test
