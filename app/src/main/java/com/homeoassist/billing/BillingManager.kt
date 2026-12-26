@@ -2,6 +2,7 @@ package com.homeoassist.billing
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -49,40 +50,51 @@ class BillingManager @Inject constructor(
     val state = _state.asStateFlow()
     private var connecting = false
 
-    private val billingClient = BillingClient.newBuilder(context)
-        .setListener { result, purchases -> onPurchasesUpdated(result, purchases) }
-        .build()
+    private val billingClient by lazy {
+        BillingClient.newBuilder(context)
+            .setListener { result, purchases -> onPurchasesUpdated(result, purchases) }
+            .build()
+    }
 
     fun start() {
-        if (billingClient.isReady) {
-            _state.value = _state.value.copy(connected = true)
-            scope.launch { load() }
-            return
-        }
-        if (connecting) return
-        connecting = true
-        billingClient.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(result: BillingResult) {
-                connecting = false
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    _state.value = _state.value.copy(connected = true, message = null)
-                    scope.launch { load() }
-                } else {
+        try {
+            if (billingClient.isReady) {
+                _state.value = _state.value.copy(connected = true)
+                loadSafely()
+                return
+            }
+            if (connecting) return
+            connecting = true
+            billingClient.startConnection(object : BillingClientStateListener {
+                override fun onBillingSetupFinished(result: BillingResult) {
+                    connecting = false
+                    if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                        _state.value = _state.value.copy(connected = true, message = null)
+                        loadSafely()
+                    } else {
+                        _state.value = _state.value.copy(
+                            connected = false,
+                            message = "Play Billing is unavailable on this device."
+                        )
+                    }
+                }
+
+                override fun onBillingServiceDisconnected() {
+                    connecting = false
                     _state.value = _state.value.copy(
                         connected = false,
-                        message = "Play Billing is unavailable on this device."
+                        message = "Play Billing disconnected. Reopen Settings to retry."
                     )
                 }
-            }
-
-            override fun onBillingServiceDisconnected() {
-                connecting = false
-                _state.value = _state.value.copy(
-                    connected = false,
-                    message = "Play Billing disconnected. Reopen Settings to retry."
-                )
-            }
-        })
+            })
+        } catch (error: Exception) {
+            connecting = false
+            _state.value = _state.value.copy(
+                connected = false,
+                message = "Play Billing could not start. Settings will continue."
+            )
+            Log.e(TAG, "Could not start Play Billing", error)
+        }
     }
 
     fun purchase(activity: Activity, plan: SubscriptionPlan) {
@@ -104,12 +116,20 @@ class BillingManager @Inject constructor(
             .setProductDetailsParamsList(listOf(productParams))
             .build()
         _state.value = _state.value.copy(processing = true, message = null)
-        val result = billingClient.launchBillingFlow(activity, params)
-        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+        try {
+            val result = billingClient.launchBillingFlow(activity, params)
+            if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                _state.value = _state.value.copy(
+                    processing = false,
+                    message = "Could not start the purchase. Please try again."
+                )
+            }
+        } catch (error: Exception) {
             _state.value = _state.value.copy(
                 processing = false,
                 message = "Could not start the purchase. Please try again."
             )
+            Log.e(TAG, "Could not launch Play Billing flow", error)
         }
     }
 
@@ -118,7 +138,14 @@ class BillingManager @Inject constructor(
             start()
             return
         }
-        scope.launch { queryPurchases(showMessage = true) }
+        scope.launch {
+            try {
+                queryPurchases(showMessage = true)
+            } catch (error: Exception) {
+                showMessage("Could not restore purchases. Please try again.")
+                Log.e(TAG, "Could not restore purchases", error)
+            }
+        }
     }
 
     private fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
@@ -138,6 +165,19 @@ class BillingManager @Inject constructor(
                 showMessage(if (activated) "Subscription activated" else "Could not activate the subscription.")
             } catch (_: Exception) {
                 showMessage("Could not save the subscription. Please try again.")
+            }
+        }
+    }
+
+    private fun loadSafely() {
+        scope.launch {
+            try {
+                load()
+            } catch (error: Exception) {
+                _state.value = _state.value.copy(
+                    message = "Could not load subscriptions. Please try again."
+                )
+                Log.e(TAG, "Could not load Play Billing data", error)
             }
         }
     }
@@ -237,6 +277,10 @@ class BillingManager @Inject constructor(
 
     private fun showMessage(message: String) {
         _state.value = _state.value.copy(message = message)
+    }
+
+    private companion object {
+        const val TAG = "BillingManager"
     }
 
     private data class ProductDetailsResult(

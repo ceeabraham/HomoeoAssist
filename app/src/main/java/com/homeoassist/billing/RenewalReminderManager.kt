@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
@@ -35,14 +36,22 @@ class RenewalReminderManager @Inject constructor(
 
     init {
         scope.launch {
-            combine(licenseManager.subscription, enabled) { subscription, enabled ->
-                subscription to enabled
-            }.collect { (subscription, enabled) ->
-                if (enabled && subscription != null && subscription.expiresAt > System.currentTimeMillis()) {
-                    schedule(subscription)
-                } else {
-                    cancelAll()
+            try {
+                combine(licenseManager.subscription, enabled) { subscription, enabled ->
+                    subscription to enabled
+                }.collect { (subscription, enabled) ->
+                    runCatching {
+                        if (enabled && subscription != null && subscription.expiresAt > System.currentTimeMillis()) {
+                            schedule(subscription)
+                        } else {
+                            cancelAll()
+                        }
+                    }.onFailure { error ->
+                        Log.e(TAG, "Could not update renewal reminder", error)
+                    }
                 }
+            } catch (error: Exception) {
+                Log.e(TAG, "Could not initialize renewal reminder", error)
             }
         }
     }
@@ -54,12 +63,12 @@ class RenewalReminderManager @Inject constructor(
     private fun schedule(subscription: CachedSubscription) {
         val now = System.currentTimeMillis()
         val triggerAt = maxOf(now + REMINDER_CHECK_DELAY_MS, subscription.expiresAt - REMINDER_LEAD_TIME_MS)
-        val alarmManager = context.getSystemService(AlarmManager::class.java)
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
         alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(subscription.productId))
     }
 
     private fun cancelAll() {
-        val alarmManager = context.getSystemService(AlarmManager::class.java)
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
         SubscriptionPlan.values().forEach { plan ->
             alarmManager.cancel(pendingIntent(plan.productId))
         }
@@ -77,6 +86,7 @@ class RenewalReminderManager @Inject constructor(
     }
 
     private companion object {
+        const val TAG = "RenewalReminderManager"
         val ENABLED = booleanPreferencesKey("enabled")
         const val REMINDER_LEAD_TIME_MS = 3L * 24L * 60L * 60L * 1000L
         const val REMINDER_CHECK_DELAY_MS = 60_000L

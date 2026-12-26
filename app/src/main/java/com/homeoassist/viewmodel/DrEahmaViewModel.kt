@@ -1,5 +1,6 @@
 package com.homeoassist.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.homeoassist.ai.DrEahmaAssistant
@@ -31,22 +32,31 @@ class DrEahmaViewModel @Inject constructor(
         if (query.isEmpty()) return
         _messages.value = _messages.value + ChatMessage(nextId.getAndIncrement(), true, query)
         viewModelScope.launch {
-            if (!licenseManager.canUseDrEahmaChat()) {
-                _messages.value = _messages.value + ChatMessage(
-                    nextId.getAndIncrement(),
-                    false,
-                    "Dr. Eahma chat requires a paid license."
-                )
-                return@launch
-            }
-            val answer = try {
-                assistant.answer(query)
+            try {
+                if (!licenseManager.canUseDrEahmaChat()) {
+                    _messages.value = _messages.value + ChatMessage(
+                        nextId.getAndIncrement(),
+                        false,
+                        "Dr. Eahma chat requires a paid license."
+                    )
+                    return@launch
+                }
+                val answer = assistant.answer(query)
+                _messages.value = _messages.value + ChatMessage(nextId.getAndIncrement(), false, answer)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                "I could not complete that request on this device. Please try again."
+                Log.e(TAG, "Dr. Eahma request failed", error)
+                _messages.value = _messages.value + ChatMessage(
+                    nextId.getAndIncrement(),
+                    false,
+                    "I could not complete that request on this device. Please try again."
+                )
             }
-            _messages.value = _messages.value + ChatMessage(nextId.getAndIncrement(), false, answer)
         }
+    }
+
+    private companion object {
+        const val TAG = "DrEahmaViewModel"
     }
 }
