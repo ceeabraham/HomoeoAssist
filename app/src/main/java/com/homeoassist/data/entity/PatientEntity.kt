@@ -14,6 +14,7 @@ data class PatientEntity(
     val name: String,
     val gender: String,
     val dateOfBirth: String? = null,
+    val age: Int? = null,
     val phone: String? = null,
     val address: String? = null,
     val allergies: String? = null,

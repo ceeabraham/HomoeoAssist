@@ -1,5 +1,6 @@
 package com.homeoassist.ui
 
+import android.app.DatePickerDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.homeoassist.data.entity.FollowUpEntity
@@ -35,6 +37,7 @@ import com.homeoassist.viewmodel.ClinicViewModel
 import com.homeoassist.viewmodel.PdfViewModel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -81,8 +84,10 @@ fun AddPatientScreen(
 ) {
     var name by remember { mutableStateOf("") }
     var gender by remember { mutableStateOf("Not specified") }
+    var age by remember { mutableStateOf("") }
     var dateOfBirth by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
+    var countryCode by remember { mutableStateOf("+91") }
+    var phoneNumber by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
     var allergies by remember { mutableStateOf("") }
     var medicalHistory by remember { mutableStateOf("") }
@@ -91,6 +96,11 @@ fun AddPatientScreen(
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val isValid = name.isNotBlank() &&
+        phoneNumber.length == 10 && phoneNumber.all { it.isDigit() } &&
+        (age.isBlank() || age.all { it.isDigit() }) &&
+        (age.isNotBlank() || dateOfBirth.isNotBlank())
 
     AppScaffold(title = "Add patient", onBack = onBack) { modifier ->
         Column(
@@ -98,10 +108,53 @@ fun AddPatientScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            LabeledField("Name", name, { name = it }, singleLine = true)
-            LabeledField("Gender", gender, { gender = it }, singleLine = true)
-            LabeledField("Date of birth", dateOfBirth, { dateOfBirth = it }, singleLine = true)
-            LabeledField("Phone", phone, { phone = it }, singleLine = true)
+            LabeledField("Name *", name, { name = it }, singleLine = true)
+            DropdownField(
+                label = "Gender",
+                value = gender,
+                options = listOf("Not specified", "Male", "Female", "Transgender"),
+                onValueChange = { gender = it }
+            )
+            LabeledField("Age", age, { age = it }, singleLine = true, number = true)
+            OutlinedButton(
+                onClick = {
+                    val calendar = Calendar.getInstance()
+                    DatePickerDialog(
+                        context,
+                        { _, year, month, day ->
+                            dateOfBirth = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)
+                        },
+                        calendar.get(Calendar.YEAR),
+                        calendar.get(Calendar.MONTH),
+                        calendar.get(Calendar.DAY_OF_MONTH)
+                    ).show()
+                },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            ) {
+                Text(if (dateOfBirth.isBlank()) "Pick date of birth" else "DOB: $dateOfBirth")
+            }
+            DropdownField(
+                label = "Country code (default +91 India)",
+                value = countryCode,
+                options = listOf("+91", "+1", "+44", "+61", "+971", "+65", "+81", "+49", "+33"),
+                onValueChange = { countryCode = it }
+            )
+            LabeledField(
+                label = "Mobile number * (10 digits)",
+                value = phoneNumber,
+                onValueChange = { value ->
+                    if (value.length <= 10 && value.all { it.isDigit() }) phoneNumber = value
+                },
+                singleLine = true,
+                number = true
+            )
+            if (!isValid) {
+                Text(
+                    "Required: Name, 10-digit mobile, and age or DOB.",
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
             LabeledField("Address", address, { address = it })
             LabeledField("Allergies", allergies, { allergies = it })
             LabeledField("Medical history", medicalHistory, { medicalHistory = it })
@@ -112,7 +165,7 @@ fun AddPatientScreen(
             }
             Button(
                 onClick = {
-                    if (name.isBlank() || saving) return@Button
+                    if (!isValid || saving) return@Button
                     saving = true
                     error = null
                     scope.launch {
@@ -121,7 +174,8 @@ fun AddPatientScreen(
                                 name = name,
                                 gender = gender,
                                 dateOfBirth = dateOfBirth,
-                                phone = phone,
+                                age = age.toIntOrNull(),
+                                phone = "$countryCode $phoneNumber",
                                 address = address,
                                 allergies = allergies,
                                 medicalHistory = medicalHistory,
@@ -136,7 +190,7 @@ fun AddPatientScreen(
                         }
                     }
                 },
-                enabled = name.isNotBlank() && !saving,
+                enabled = isValid && !saving,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
             ) {
                 Text(if (saving) "Saving…" else "Save patient")
@@ -198,6 +252,7 @@ fun PatientDetailScreen(
                 Text(item.patientNumber, style = MaterialTheme.typography.bodyMedium)
                 Text("Gender: ${item.gender}")
                 if (!item.dateOfBirth.isNullOrBlank()) Text("DOB: ${item.dateOfBirth}")
+                if (item.age != null) Text("Age: ${item.age}")
                 if (!item.phone.isNullOrBlank()) Text("Phone: ${item.phone}")
                 if (!item.allergies.isNullOrBlank()) {
                     Text("Allergies: ${item.allergies}", color = MaterialTheme.colorScheme.error)

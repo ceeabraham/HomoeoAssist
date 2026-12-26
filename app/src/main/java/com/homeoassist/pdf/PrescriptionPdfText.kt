@@ -20,6 +20,7 @@ object PrescriptionPdfText {
         add("Patient: ${patient.name} (${patient.patientNumber})")
         add("Gender: ${patient.gender}")
         if (!patient.dateOfBirth.isNullOrBlank()) add("DOB: ${patient.dateOfBirth}")
+        if (patient.age != null) add("Age: ${patient.age}")
         add("Visit date: ${formatDate(visit.visitDate)}")
         if (!visit.chiefComplaint.isBlank()) add("Chief complaint: ${visit.chiefComplaint}")
         if (!visit.diagnosis.isNullOrBlank()) add("Diagnosis: ${visit.diagnosis}")

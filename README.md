@@ -53,6 +53,10 @@ Offline-first homeopathic clinical management system for Android.
 
 - QR verification on prescription PDF, CSV export and automatic backup reminder.
 
+## Phase 11
+
+- Add Patient form with calendar DOB picker, age-only option, country code list with default +91 India and 10-digit mobile validation, gender list, and mandatory name/mobile/age-or-DOB fields.
+
 ## Build
 
 Requirements: JDK 17 and Android SDK 35.
