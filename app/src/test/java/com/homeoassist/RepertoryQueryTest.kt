@@ -13,6 +13,7 @@ class RepertoryQueryTest {
         assertTrue(RepertoryQuery.isRepertoryRequest("Which remedies are indicated for cough?"))
         assertTrue(RepertoryQuery.isRepertoryRequest("Show repertory options for headache"))
         assertTrue(RepertoryQuery.isRepertoryRequest("காய்ச்சல்"))
+        assertTrue(RepertoryQuery.isRepertoryRequest("ulcer"))
     }
 
     @Test
@@ -31,8 +32,10 @@ class RepertoryQueryTest {
     }
 
     @Test
-    fun excludesUnmappedNonEnglishTokensFromFts() {
-        assertEquals(listOf("pain"), RepertoryQuery.terms("வயிற்றில் வலி"))
-        assertTrue(RepertoryQuery.terms("வயிற்றில்").isEmpty())
+    fun mapsTamilSymptomsAndExcludesUnknownTokens() {
+        assertEquals(listOf("stomach", "abdomen", "pain"), RepertoryQuery.terms("வயிற்றில் வலி"))
+        assertEquals(listOf("stomach", "abdomen", "pain"), RepertoryQuery.terms("வயிற்றில்"))
+        assertEquals(listOf("ulcer", "ulceration"), RepertoryQuery.terms("புண்"))
+        assertTrue(RepertoryQuery.terms("அறியப்படாத").isEmpty())
     }
 }

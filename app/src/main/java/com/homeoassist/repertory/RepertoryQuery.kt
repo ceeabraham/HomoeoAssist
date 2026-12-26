@@ -18,6 +18,9 @@ object RepertoryQuery {
         "வலி" to listOf("pain"),
         "அரிப்பு" to listOf("itching", "itch"),
         "வயிற்று" to listOf("stomach", "abdomen"),
+        "வயிற்றில்" to listOf("stomach", "abdomen", "pain"),
+        "புண்" to listOf("ulcer", "ulceration"),
+        "ஊறல்" to listOf("ulcer", "sore"),
         "வயிற்றுப்போக்கு" to listOf("diarrhea", "stool"),
         "மலச்சிக்கல்" to listOf("constipation", "stool"),
         "தூக்கம்" to listOf("sleep", "insomnia"),
@@ -50,7 +53,8 @@ object RepertoryQuery {
         "digestive", "dizziness", "dizzy", "ear", "fear", "fever", "fevers", "head", "headache", "headaches", "heartburn",
         "heart", "itching", "joint", "migraine", "nausea", "nauseous", "nose", "palpitation", "pain", "pains",
         "rash", "rashes", "sweating", "sweats", "thirst", "throat", "urine", "vertigo", "vomiting", "weakness",
-        "sleep", "insomnia", "anxiety", "skin", "stomach", "menses"
+        "sleep", "insomnia", "anxiety", "skin", "stomach", "menses", "ulcer", "ulcers",
+        "ulceration", "sore"
     )
 
     private val nonRepertoryCues = listOf(
