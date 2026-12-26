@@ -67,9 +67,12 @@ fun VisitScreen(
     }
 
     val safetyInputs = prescriptions.map { PrescriptionSafetyInput(it.remedyName, it.potency, it.timing) }
-    val remedyInfo = remedies.map { RemedySafetyInfo(it.name, it.inimical) }
+    val remedyInfo = remedies.map {
+        RemedySafetyInfo(it.name, it.inimical, it.antidotes, it.complementary, it.followsWell, it.aliases)
+    }
     val pregnancy = patient?.pregnancyStatus?.lowercase()?.contains("pregnant") == true
     val safetyAlerts = SafetyEngine.check(safetyInputs, patient?.allergies, remedyInfo, pregnancy)
+    val relationshipReferences = SafetyEngine.relationshipReferences(safetyInputs, remedyInfo)
 
     AppScaffold(title = "New visit", onBack = onBack) { modifier ->
         Column(
@@ -134,15 +137,15 @@ fun VisitScreen(
                             },
                             singleLine = true
                         )
-                        LabeledField(
+                        DropdownField(
                             label = "Status",
                             value = followUp.status,
+                            options = listOf("Same", "Improved", "Vanished", "Worse"),
                             onValueChange = { value ->
                                 followUps = followUps.mapIndexed { i, item ->
                                     if (i == index) item.copy(status = value) else item
                                 }
-                            },
-                            singleLine = true
+                            }
                         )
                         OutlinedButton(
                             onClick = { followUps = followUps.filterIndexed { i, _ -> i != index } }
@@ -163,6 +166,12 @@ fun VisitScreen(
                 SectionTitle("Safety alerts")
                 safetyAlerts.forEach { alert ->
                     Text("• $alert", color = MaterialTheme.colorScheme.error)
+                }
+            }
+            if (relationshipReferences.isNotEmpty()) {
+                SectionTitle("Remedy relationships")
+                relationshipReferences.forEach { reference ->
+                    Text("• $reference")
                 }
             }
             if (error != null) {

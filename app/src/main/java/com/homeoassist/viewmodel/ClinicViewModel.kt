@@ -8,8 +8,6 @@ import com.homeoassist.data.repository.DashboardStatsGenerator
 import com.homeoassist.data.repository.FollowUpAnalytics
 import com.homeoassist.data.repository.FollowUpAnalyticsData
 import com.homeoassist.data.repository.TodayStats
-import com.homeoassist.data.repository.InventoryInput
-import com.homeoassist.data.repository.InventoryRepository
 import com.homeoassist.data.repository.PatientRepository
 import com.homeoassist.data.repository.PaymentInput
 import com.homeoassist.data.repository.PaymentRepository
@@ -30,7 +28,6 @@ class ClinicViewModel @Inject constructor(
     private val visitRepository: VisitRepository,
     private val remedyRepository: RemedyRepository,
     private val paymentRepository: PaymentRepository,
-    private val inventoryRepository: InventoryRepository,
     private val clinicalToolsRepository: ClinicalToolsRepository
 ) : ViewModel() {
     val patients = patientRepository.observePatients().stateIn(
@@ -46,12 +43,6 @@ class ClinicViewModel @Inject constructor(
     )
 
     val payments = paymentRepository.observePayments().stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
-        emptyList()
-    )
-
-    val inventory = inventoryRepository.observeInventory().stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         emptyList()
@@ -114,14 +105,6 @@ class ClinicViewModel @Inject constructor(
     suspend fun getOutstandingPayments() = paymentRepository.getOutstandingPayments()
 
     suspend fun savePayment(input: PaymentInput) = paymentRepository.savePayment(input)
-
-    suspend fun getAllInventory() = inventoryRepository.getAllInventory()
-
-    suspend fun getLowStockItems() = inventoryRepository.getLowStockItems()
-
-    suspend fun getExpiringItems(endDate: String) = inventoryRepository.getExpiringItems(endDate)
-
-    suspend fun saveInventory(input: InventoryInput) = inventoryRepository.saveInventory(input)
 
     suspend fun getAllVisits() = visitRepository.getAllVisits()
 

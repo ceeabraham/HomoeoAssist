@@ -61,7 +61,7 @@ class SafetyEngineTest {
     }
 
     @Test
-    fun detectsDuplicatePotencyAcrossTimings() {
+    fun allowsDifferentRemediesWithSamePotencyForDoctorReview() {
         val alerts = SafetyEngine.check(
             prescriptions = listOf(
                 PrescriptionSafetyInput("A", "30", "Morning"),
@@ -70,7 +70,7 @@ class SafetyEngineTest {
             allergies = null,
             remedies = emptyList()
         )
-        assertTrue(alerts.any { it.contains("Duplicate potency") })
+        assertEquals(emptyList<String>(), alerts)
     }
 
     @Test
@@ -92,5 +92,38 @@ class SafetyEngineTest {
             remedies = emptyList()
         )
         assertEquals(emptyList<String>(), alerts)
+    }
+
+    @Test
+    fun detectsConfiguredAntidoteInteraction() {
+        val alerts = SafetyEngine.check(
+            prescriptions = listOf(
+                PrescriptionSafetyInput("A", "30"),
+                PrescriptionSafetyInput("B", "30")
+            ),
+            allergies = null,
+            remedies = listOf(
+                RemedySafetyInfo("A", antidotes = "B"),
+                RemedySafetyInfo("B")
+            )
+        )
+        assertTrue(alerts.any { it.contains("Antidote interaction") })
+    }
+
+    @Test
+    fun returnsComplementaryAndFollowsWellReferences() {
+        val prescriptions = listOf(
+            PrescriptionSafetyInput("A", "30"),
+            PrescriptionSafetyInput("B", "30")
+        )
+        val remedies = listOf(
+            RemedySafetyInfo("A", complementary = "B", followsWell = "B"),
+            RemedySafetyInfo("B")
+        )
+
+        val references = SafetyEngine.relationshipReferences(prescriptions, remedies)
+
+        assertTrue(references.any { it.contains("Complementary") })
+        assertTrue(references.any { it.contains("Follows-well") })
     }
 }

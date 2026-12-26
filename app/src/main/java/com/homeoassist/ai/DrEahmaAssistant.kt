@@ -88,21 +88,33 @@ class DrEahmaAssistant @Inject constructor(
         val patient = recentVisit?.let { patientDao.getPatient(it.patientId) }
         val savedPrescriptions = recentVisit?.let { prescriptionDao.getPrescriptions(it.id) }.orEmpty()
         val mentioned = remedies.filter { remedy -> containsRemedy(question, remedy) }
-        val items = if (savedPrescriptions.isNotEmpty()) {
-            savedPrescriptions.map { PrescriptionSafetyInput(it.remedyName, it.potency) }
-        } else {
+        val items = if (mentioned.isNotEmpty()) {
             mentioned.map { PrescriptionSafetyInput(it.name, "") }
+        } else {
+            savedPrescriptions.map { PrescriptionSafetyInput(it.remedyName, it.potency, it.timing) }
         }
         if (items.isEmpty()) {
             return withDisclaimer("Enter a remedy or open a visit with prescriptions so I can check duplicates, allergies and configured incompatibilities.")
         }
-        val remedyInfo = remedies.map { RemedySafetyInfo(it.name, it.inimical) }
-        val alerts = SafetyEngine.check(items, patient?.allergies, remedyInfo)
-        return if (alerts.isEmpty()) {
-            withDisclaimer("No duplicate, allergy or configured incompatibility alert was found. Verify pregnancy, sensitivity and the full case before prescribing.")
-        } else {
-            withDisclaimer(alerts.joinToString(separator = "\n") { "• $it" })
+        val remedyInfo = remedies.map {
+            RemedySafetyInfo(it.name, it.inimical, it.antidotes, it.complementary, it.followsWell, it.aliases)
         }
+        val alerts = SafetyEngine.check(items, patient?.allergies, remedyInfo)
+        val relationships = SafetyEngine.relationshipReferences(items, remedyInfo)
+        val summary = if (alerts.isEmpty()) {
+            "No duplicate, allergy or configured incompatibility alert was found."
+        } else {
+            alerts.joinToString(separator = "\n") { "• $it" }
+        }
+        val relationshipText = if (relationships.isEmpty()) {
+            ""
+        } else {
+            relationships.joinToString(separator = "\n", prefix = "\nConfigured relationships:\n") { "• $it" }
+        }
+        return withDisclaimer(
+            summary + relationshipText +
+                "\nVerify pregnancy, sensitivity and the full case before prescribing."
+        )
     }
 
     private suspend fun similarCases(question: String): String {

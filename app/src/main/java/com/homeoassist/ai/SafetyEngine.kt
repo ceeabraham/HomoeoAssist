@@ -8,7 +8,11 @@ data class PrescriptionSafetyInput(
 
 data class RemedySafetyInfo(
     val name: String,
-    val inimical: String = ""
+    val inimical: String = "",
+    val antidotes: String = "",
+    val complementary: String = "",
+    val followsWell: String = "",
+    val aliases: String = ""
 )
 
 object SafetyEngine {
@@ -30,16 +34,6 @@ object SafetyEngine {
         if (highPotencyCount > 1) {
             alerts += "High potency repeat warning: 1M or higher potency is repeated."
         }
-        val potencyGroups = valid.groupBy { it.potency.trim().uppercase() }
-        potencyGroups.forEach { (potency, rows) ->
-            if (potency.isNotBlank() && rows.size > 1) {
-                val differentRemedies = rows.map { it.remedyName.trim().lowercase() }.distinct().size > 1
-                val differentTimings = rows.map { it.timing.trim().lowercase() }.distinct().size > 1
-                if (differentRemedies || differentTimings) {
-                    alerts += "Duplicate potency warning: $potency is repeated across remedies or timings."
-                }
-            }
-        }
         if (pregnancy && valid.any { it.potency.trim().uppercase() in setOf("1M", "10M", "CM") }) {
             alerts += "Pregnancy warning: high potency remedy is prescribed to a pregnant patient."
         }
@@ -50,19 +44,88 @@ object SafetyEngine {
                 alerts += "Allergy warning: $name matches the patient allergy record."
             }
         }
-        valid.forEach { prescription ->
-            val remedy = remedies.firstOrNull {
-                it.name.equals(prescription.remedyName.trim(), ignoreCase = true)
-            }
-            val inimical = remedy?.inimical.orEmpty()
-            if (inimical.isNotBlank()) {
-                valid.filter { it !== prescription }.forEach { other ->
-                    if (inimical.contains(other.remedyName.trim(), ignoreCase = true)) {
-                        alerts += "Inimical combination warning: ${prescription.remedyName} and ${other.remedyName}."
-                    }
+        alerts += relationshipWarnings(valid, remedies)
+        return alerts.toList()
+    }
+
+    fun relationshipReferences(
+        prescriptions: List<PrescriptionSafetyInput>,
+        remedies: List<RemedySafetyInfo>
+    ): List<String> {
+        val valid = prescriptions.filter { it.remedyName.isNotBlank() }
+        val references = linkedSetOf<String>()
+        for (index in valid.indices) {
+            for (otherIndex in (index + 1) until valid.size) {
+                val first = valid[index]
+                val second = valid[otherIndex]
+                val firstInfo = findRemedy(remedies, first.remedyName)
+                val secondInfo = findRemedy(remedies, second.remedyName)
+                if (firstInfo.references(second.remedyName, Relationship.COMPLEMENTARY) ||
+                    secondInfo.references(first.remedyName, Relationship.COMPLEMENTARY)
+                ) {
+                    references += "Complementary reference: ${first.remedyName} + ${second.remedyName}."
+                }
+                if (firstInfo.references(second.remedyName, Relationship.FOLLOWS_WELL) ||
+                    secondInfo.references(first.remedyName, Relationship.FOLLOWS_WELL)
+                ) {
+                    references += "Follows-well reference: ${first.remedyName} + ${second.remedyName}."
                 }
             }
         }
-        return alerts.toList()
+        return references.toList()
+    }
+
+    private fun relationshipWarnings(
+        prescriptions: List<PrescriptionSafetyInput>,
+        remedies: List<RemedySafetyInfo>
+    ): List<String> {
+        val warnings = linkedSetOf<String>()
+        for (index in prescriptions.indices) {
+            for (otherIndex in (index + 1) until prescriptions.size) {
+                val first = prescriptions[index]
+                val second = prescriptions[otherIndex]
+                val firstInfo = findRemedy(remedies, first.remedyName)
+                val secondInfo = findRemedy(remedies, second.remedyName)
+                if (firstInfo.references(second.remedyName, Relationship.INIMICAL) ||
+                    secondInfo.references(first.remedyName, Relationship.INIMICAL)
+                ) {
+                    warnings += "Inimical combination warning: ${first.remedyName} and ${second.remedyName}. Verify before combining."
+                }
+                if (firstInfo.references(second.remedyName, Relationship.ANTIDOTE) ||
+                    secondInfo.references(first.remedyName, Relationship.ANTIDOTE)
+                ) {
+                    warnings += "Antidote interaction warning: ${first.remedyName} and ${second.remedyName}. Verify before combining."
+                }
+            }
+        }
+        return warnings.toList()
+    }
+
+    private fun findRemedy(remedies: List<RemedySafetyInfo>, name: String): RemedySafetyInfo? =
+        remedies.firstOrNull { remedy ->
+            remedy.name.equals(name.trim(), ignoreCase = true) ||
+                remedy.aliases.split(',').any { alias ->
+                    alias.isNotBlank() && alias.trim().equals(name.trim(), ignoreCase = true)
+                }
+        }
+
+    private fun RemedySafetyInfo?.references(remedyName: String, relationship: Relationship): Boolean {
+        if (this == null) return false
+        val reference = when (relationship) {
+            Relationship.INIMICAL -> inimical
+            Relationship.ANTIDOTE -> antidotes
+            Relationship.COMPLEMENTARY -> complementary
+            Relationship.FOLLOWS_WELL -> followsWell
+        }
+        return reference.split(Regex("[,;]")).any { item ->
+            item.trim().equals(remedyName.trim(), ignoreCase = true)
+        }
+    }
+
+    private enum class Relationship {
+        INIMICAL,
+        ANTIDOTE,
+        COMPLEMENTARY,
+        FOLLOWS_WELL
     }
 }

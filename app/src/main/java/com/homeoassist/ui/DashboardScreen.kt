@@ -35,7 +35,6 @@ fun DashboardScreen(
     onRemedies: () -> Unit,
     onDrEahma: () -> Unit,
     onPayments: () -> Unit,
-    onInventory: () -> Unit,
     onReports: () -> Unit,
     onFollowUpAnalytics: () -> Unit,
     onPotencyAdvisor: () -> Unit,
@@ -89,9 +88,6 @@ fun DashboardScreen(
             }
             OutlinedButton(onClick = onPayments, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Payments & dues")
-            }
-            OutlinedButton(onClick = onInventory, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Text("Inventory")
             }
             OutlinedButton(onClick = onReports, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("Reports")

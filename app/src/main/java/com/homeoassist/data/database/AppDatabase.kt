@@ -7,7 +7,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.homeoassist.data.dao.ClinicalNoteDao
 import com.homeoassist.data.dao.FavouriteRemedyDao
 import com.homeoassist.data.dao.FollowUpDao
-import com.homeoassist.data.dao.InventoryDao
 import com.homeoassist.data.dao.PatientDao
 import com.homeoassist.data.dao.PaymentDao
 import com.homeoassist.data.dao.PrescriptionDao
@@ -16,7 +15,6 @@ import com.homeoassist.data.dao.VisitDao
 import com.homeoassist.data.entity.ClinicalNoteEntity
 import com.homeoassist.data.entity.FavouriteRemedyEntity
 import com.homeoassist.data.entity.FollowUpEntity
-import com.homeoassist.data.entity.InventoryEntity
 import com.homeoassist.data.entity.PatientEntity
 import com.homeoassist.data.entity.PaymentEntity
 import com.homeoassist.data.entity.PrescriptionEntity
@@ -31,11 +29,10 @@ import com.homeoassist.data.entity.VisitEntity
         FollowUpEntity::class,
         RemedyEntity::class,
         PaymentEntity::class,
-        InventoryEntity::class,
         ClinicalNoteEntity::class,
         FavouriteRemedyEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -45,12 +42,17 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun followUpDao(): FollowUpDao
     abstract fun remedyDao(): RemedyDao
     abstract fun paymentDao(): PaymentDao
-    abstract fun inventoryDao(): InventoryDao
     abstract fun clinicalNoteDao(): ClinicalNoteDao
     abstract fun favouriteRemedyDao(): FavouriteRemedyDao
 
     companion object {
         const val DATABASE_NAME = "homeoassist.db"
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `inventory` RENAME TO `legacy_inventory`")
+            }
+        }
 
         val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {

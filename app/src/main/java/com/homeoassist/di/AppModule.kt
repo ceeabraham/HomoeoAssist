@@ -5,7 +5,6 @@ import androidx.room.Room
 import com.homeoassist.data.dao.ClinicalNoteDao
 import com.homeoassist.data.dao.FavouriteRemedyDao
 import com.homeoassist.data.dao.FollowUpDao
-import com.homeoassist.data.dao.InventoryDao
 import com.homeoassist.data.dao.PatientDao
 import com.homeoassist.data.dao.PaymentDao
 import com.homeoassist.data.dao.PrescriptionDao
@@ -33,9 +32,9 @@ object AppModule {
                 AppDatabase.MIGRATION_4_5,
                 AppDatabase.MIGRATION_5_6,
                 AppDatabase.MIGRATION_6_7,
-                AppDatabase.MIGRATION_7_8
+                AppDatabase.MIGRATION_7_8,
+                AppDatabase.MIGRATION_8_9
             )
-            .fallbackToDestructiveMigration()
             .build()
 
     @Provides
@@ -55,9 +54,6 @@ object AppModule {
 
     @Provides
     fun providePaymentDao(database: AppDatabase): PaymentDao = database.paymentDao()
-
-    @Provides
-    fun provideInventoryDao(database: AppDatabase): InventoryDao = database.inventoryDao()
 
     @Provides
     fun provideClinicalNoteDao(database: AppDatabase): ClinicalNoteDao = database.clinicalNoteDao()

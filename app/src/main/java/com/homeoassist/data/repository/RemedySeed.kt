@@ -20,7 +20,7 @@ object RemedySeed {
             followsWell = "Nat Mur", duration = "Short", miasm = "Sycotic", thermals = "Chilly"
         ),
         r(
-            "Lycopodium", aliases = "Lyc", keyNotes = "Right-sided complaints; traditional keynotes include digestion and worse in the afternoon.",
+            "Lycopodium", aliases = "Lyc, Lyco", keyNotes = "Right-sided complaints; traditional keynotes include digestion and worse in the afternoon.",
             complementary = "Sulphur, Calc Carbonicum", antidotes = "Arsenicum Album, Camphor", inimical = "Camphor",
             followsWell = "Sulphur", duration = "Long", miasm = "Psoric, Sycotic, Syphilitic", thermals = "Hot"
         ),

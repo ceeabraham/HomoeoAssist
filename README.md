@@ -7,7 +7,7 @@ Offline-first homeopathic clinical management system for Android.
 - Room offline storage for patients, visits, prescriptions, follow-ups and a remedy library.
 - Jetpack Compose screens for dashboard, patient management, visit entry, follow-up and remedy reference.
 - Dr. Eahma on-device TFLite intent classifier with local remedy lookup, previous-case search and prescription safety alerts.
-- No INTERNET permission; application data and inference stay on the device.
+- Clinical data and inference stay on the device; Google Play Billing is used only for subscription purchase and renewal.
 
 ## Phase 2
 
@@ -17,7 +17,6 @@ Offline-first homeopathic clinical management system for Android.
 
 ## Phase 3
 
-- Inventory stock entries with batch, expiry, supplier, low-stock and 30-day expiry alerts.
 - Daily, weekly, monthly and yearly reports for patients, visits, income, follow-ups, outstanding dues and most used remedies.
 
 ## Phase 4
@@ -47,7 +46,7 @@ Offline-first homeopathic clinical management system for Android.
 
 ## Phase 9
 
-- Licensing and feature flags with trial patient/visit limits and paid feature checks for PDF, backup, inventory, full reports and Dr. Eahma chat.
+- Licensing and feature flags with trial patient/visit limits and paid feature checks for PDF, backup, full reports and Dr. Eahma chat.
 
 ## Phase 10
 
@@ -76,7 +75,19 @@ Requirements: JDK 17 and Android SDK 35.
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-Debug builds set `DEBUG_LICENSE_UNLOCK=true` for temporary feature testing. Release builds set it to `false` and keep the normal trial/paid licence checks. Disable this flag before distributing a release build.
+Debug builds set `DEBUG_LICENSE_UNLOCK=true` for temporary full-feature testing. Release builds set it to `false` and require an active subscription for paid features. Disable this flag before distributing a release build.
+
+## Clinical scope
+
+The app focuses on case taking, patient inward records, prescriptions, follow-up symptoms and improvement tracking, and offline Dr. Eahma reference checks. Inventory/stock management is not part of the app. Version 8 databases rename the old `inventory` table to `legacy_inventory` so existing data is preserved without exposing stock management or including it in clinical backups.
+
+Dr. Eahma checks configured duplicate, allergy, inimical and antidote relationships and shows complementary/follows-well references. These are reference aids only; the doctor must verify every remedy relationship with a qualified homeopathic materia medica.
+
+## Subscriptions
+
+Release builds use Google Play Billing with the product IDs `sub_weekly`, `sub_monthly` and `sub_yearly`. Create these subscription products and their offers in Play Console before testing purchases. Successful or restored purchases are acknowledged and saved as an encrypted local subscription record with an expiry date.
+
+Offline paid access uses that cached expiry: paid features remain available until the expiry and then lock without requiring a network connection. Purchase and renewal status still require a Play Store connection, and auto-renew is managed by Google Play rather than by the app. Play Billing dependencies can add INTERNET/ACCESS_NETWORK_STATE to the merged manifest; clinical data and inference are not sent by the app. An optional local renewal reminder can be enabled in Settings; Android 13+ notification permission is required.
 
 ## CI
 
