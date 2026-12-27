@@ -1,0 +1,16 @@
+{
+  "labels": [
+    "REMEDY_REFERENCE",
+    "FOLLOW_UP",
+    "SAFETY_CHECK",
+    "SIMILAR_CASES",
+    "CLINICAL_NOTES",
+    "FAVOURITES",
+    "KNOWLEDGE_SEARCH",
+    "GENERAL"
+  ],
+  "test_accuracy": 0.9230769230769231,
+  "test_cases": 26,
+  "model_bytes": 135952,
+  "dimensions": 2048
+}
