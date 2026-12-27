@@ -8,13 +8,22 @@ object RepertoryRanker {
         links: Map<Long, List<RepertoryRemedyLink>>,
         terms: List<String>,
         limit: Int,
-        query: String = terms.joinToString(" ")
+        query: String = terms.joinToString(" "),
+        excludedTerms: List<String> = emptyList()
     ): RepertorySearchResult {
         if (candidates.isEmpty() || terms.isEmpty() || limit <= 0) {
             return RepertorySearchResult(emptyList(), emptyList())
         }
         val normalizedQuery = RepertoryQuery.normalized(query)
-        val scored = candidates.map { candidate ->
+        val normalizedExcludedTerms = excludedTerms.map { it.lowercase() }.filter { it.isNotBlank() }
+        val eligibleCandidates = candidates.filter { candidate ->
+            normalizedExcludedTerms.none { term ->
+                candidate.text.contains(term, ignoreCase = true) ||
+                    candidate.section.contains(term, ignoreCase = true) ||
+                    candidate.parent.orEmpty().contains(term, ignoreCase = true)
+            }
+        }
+        val scored = eligibleCandidates.map { candidate ->
             val candidateTokens = RepertoryQuery.tokenize(
                 listOf(candidate.text, candidate.section, candidate.parent.orEmpty()).joinToString(" ")
             ).toSet()
@@ -61,7 +70,7 @@ object RepertoryRanker {
                     else -> 1.0
                 }
                 scores[link.name] = (scores[link.name] ?: 0.0) + baseWeight * gradeWeight
-                sources.getOrPut(link.name) { mutableSetOf() }.add(candidate.sourceTitle)
+                sources.getOrPut(link.name) { mutableSetOf() }.add(sourceLabel(candidate.sourceId))
                 val optionExamples = examples.getOrPut(link.name) { mutableListOf() }
                 if (optionExamples.size < 2 && optionExamples.none { it.id == rubric.id }) {
                     optionExamples.add(rubric)
@@ -87,6 +96,9 @@ object RepertoryRanker {
             rubrics = selected.take(5).map { rubrics.getValue(it.candidate.id) }
         )
     }
+
+    private fun sourceLabel(sourceId: String): String =
+        sourceId.substringBefore('-').replaceFirstChar { it.uppercase() }
 
     private data class ScoredCandidate(
         val candidate: RepertoryCandidate,

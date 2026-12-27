@@ -1,7 +1,12 @@
 package com.homeoassist.repertory
 
 object RepertoryQuery {
+    data class ParsedTerms(val positive: List<String>, val negated: List<String>)
+
     private val tokenRegex = Regex("[\\p{L}\\p{M}\\p{N}]+")
+    private val negationWords = setOf("without", "no", "not", "never", "minus", "excluding", "exclude")
+    private val clauseBoundaries = setOf("but", "however", "instead", "rather", "plus", "with")
+    private val tamilNegationMarkers = listOf("யில்லாமல்", "இல்லாமல்", "இல்லை", "வேண்டாம்")
 
     private val stopWords = setOf(
         "a", "an", "and", "are", "about", "at", "case", "cases", "dr", "eahma",
@@ -59,6 +64,7 @@ object RepertoryQuery {
         "தடிப்பு" to listOf("rash", "eruption"),
         "வீக்கம்" to listOf("swelling"),
         "கட்டி" to listOf("lump"),
+        "லிப்போமா" to listOf("lipoma"),
         "காயம்" to listOf("wound", "injury"),
         "மயக்கம்" to listOf("fainting", "syncope"),
         "மூட்டுவலி" to listOf("joint", "rheumatism", "pain"),
@@ -209,12 +215,37 @@ object RepertoryQuery {
         .map { it.value }
         .toList()
 
-    fun terms(query: String): List<String> = tokenize(query)
-        .filter { it.length >= 2 && it !in stopWords }
-        .flatMap { token -> termsForToken(tokenAliases[token] ?: token) }
-        .filter { term -> term.all { character -> character in 'a'..'z' || character in '0'..'9' } }
-        .distinct()
-        .take(12)
+    fun parse(query: String): ParsedTerms {
+        val positive = mutableListOf<String>()
+        val negated = mutableListOf<String>()
+        var excluding = false
+        tokenize(query).forEach { token ->
+            val tamilNegated = tamilNegationParts(token)
+            when {
+                token in negationWords -> excluding = true
+                token in clauseBoundaries -> excluding = false
+                tamilNegated != null -> negated += tamilNegated
+                token.length < 2 || token in stopWords -> Unit
+                else -> {
+                    val mapped = termsForToken(tokenAliases[token] ?: token)
+                        .filter { term -> term.all { character -> character in 'a'..'z' || character in '0'..'9' } }
+                    if (excluding) negated += mapped else positive += mapped
+                }
+            }
+        }
+        return ParsedTerms(positive.distinct().take(12), negated.distinct().take(12))
+    }
+
+    fun terms(query: String): List<String> = parse(query).positive
+
+    private fun tamilNegationParts(token: String): List<String>? {
+        if (token.none { it.code in 0x0B80..0x0BFF }) return null
+        val normalized = token.filter { it.code in 0x0B80..0x0BFF }
+        val marker = tamilNegationMarkers.firstOrNull { normalized.contains(it) } ?: return null
+        val before = normalized.substring(0, normalized.indexOf(marker))
+        if (before.isEmpty()) return null
+        return tamilCompoundTerms(before).distinct()
+    }
 
     private fun termsForToken(token: String): List<String> {
         tamilSynonyms[token]?.let { return it }

@@ -43,6 +43,41 @@ class RepertoryRankerTest {
     }
 
     @Test
+    fun excludesNegatedSymptomCandidates() {
+        val candidates = listOf(
+            candidate(1, "one", "Source one", "Lipoma"),
+            candidate(2, "two", "Source two", "Lipoma with pain")
+        )
+        val links = mapOf(
+            1L to listOf(RepertoryRemedyLink("Lipoma Remedy", null)),
+            2L to listOf(RepertoryRemedyLink("Pain Remedy", null))
+        )
+
+        val result = RepertoryRanker.rank(
+            candidates,
+            links,
+            listOf("lipoma"),
+            5,
+            "lipoma without pain",
+            listOf("pain")
+        )
+
+        assertEquals(listOf("Lipoma Remedy"), result.options.map { it.name })
+    }
+
+    @Test
+    fun usesConciseSourceLabels() {
+        val candidates = listOf(
+            candidate(1, "bryant-pocket-1851", "A Pocket Manual, or Repertory of Homoeopathic Medicine", "Lipoma")
+        )
+        val links = mapOf(1L to listOf(RepertoryRemedyLink("Remedy A", null)))
+
+        val result = RepertoryRanker.rank(candidates, links, listOf("lipoma"), 5)
+
+        assertEquals(setOf("Bryant"), result.options.single().sources.toSet())
+    }
+
+    @Test
     fun emptyInputReturnsNoOptions() {
         val result = RepertoryRanker.rank(emptyList(), emptyMap(), listOf("headache"), 5)
         assertTrue(result.options.isEmpty())

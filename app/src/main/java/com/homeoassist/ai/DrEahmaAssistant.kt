@@ -66,8 +66,8 @@ class DrEahmaAssistant @Inject constructor(
             emptyList()
         }
         val remedy = RemedySeed.findWithFallback(question, remedies)
-            ?: return withDisclaimer("I could not find that remedy in the offline library. Please enter the remedy name exactly as listed.")
-        return withDisclaimer(
+            ?: return response("I could not find that remedy in the offline library. Please enter the remedy name exactly as listed.")
+        return response(
             buildString {
                 append("${remedy.name} — ${remedy.remedyType}\n")
                 if (remedy.aliases.isNotBlank()) append("Aliases: ${remedy.aliases}\n")
@@ -85,10 +85,10 @@ class DrEahmaAssistant @Inject constructor(
 
     private suspend fun followUpSuggestion(): String {
         val visit = visitDao.recentVisits().firstOrNull()
-            ?: return withDisclaimer("There is no previous visit to review yet.")
+            ?: return response("There is no previous visit to review yet.")
         val prescriptions = prescriptionDao.getPrescriptions(visit.id)
         val followUps = followUpDao.getFollowUps(visit.id)
-        return withDisclaimer(
+        return response(
             buildString {
                 append("Latest visit: ${formatDate(visit.visitDate)}\n")
                 append("Chief complaint: ${visit.chiefComplaint}\n")
@@ -127,7 +127,7 @@ class DrEahmaAssistant @Inject constructor(
             savedPrescriptions.map { PrescriptionSafetyInput(it.remedyName, it.potency, it.timing) }
         }
         if (items.isEmpty()) {
-            return withDisclaimer("Enter a remedy or open a visit with prescriptions so I can check duplicates, allergies and configured incompatibilities.")
+            return response("Enter a remedy or open a visit with prescriptions so I can check duplicates, allergies and configured incompatibilities.")
         }
         val remedyInfo = remedies.map {
             RemedySafetyInfo(it.name, it.inimical, it.antidotes, it.complementary, it.followsWell, it.aliases)
@@ -144,16 +144,16 @@ class DrEahmaAssistant @Inject constructor(
         } else {
             relationships.joinToString(separator = "\n", prefix = "\nConfigured relationships:\n") { "• $it" }
         }
-        return withDisclaimer(
+        return response(
             summary + relationshipText +
-                "\nConfigured antidote and inimical checks were completed. Verify pregnancy, sensitivity and the full case before prescribing."
+                "\n• Configured antidote and inimical checks completed.\n• Verify pregnancy, sensitivity and the full case before prescribing."
         )
     }
 
     private suspend fun similarCases(question: String): String {
         val keywords = extractKeywords(question)
         if (keywords.isEmpty()) {
-            return withDisclaimer("Tell me the symptom or complaint to search previous cases.")
+            return response("Tell me the symptom or complaint to search previous cases.")
         }
         val matchingVisits = mutableListOf<VisitEntity>()
         for (keyword in keywords) {
@@ -161,7 +161,7 @@ class DrEahmaAssistant @Inject constructor(
         }
         val visits = matchingVisits.distinctBy { it.id }.take(3)
         if (visits.isEmpty()) {
-            return withDisclaimer("No matching previous cases were found on this device.")
+            return response("No matching previous cases were found on this device.")
         }
         val lines = mutableListOf("Matching previous cases:")
         for (visit in visits) {
@@ -172,31 +172,31 @@ class DrEahmaAssistant @Inject constructor(
             line.append(" (${formatDate(visit.visitDate)})")
             lines.add(line.toString())
         }
-        return withDisclaimer(lines.joinToString(separator = "\n"))
+        return response(lines.joinToString(separator = "\n"))
     }
 
     private suspend fun clinicalNotesResponse(): String {
         val notes = clinicalToolsRepository.getAllNotes().take(5)
-        if (notes.isEmpty()) return withDisclaimer("No clinical notes saved yet.")
-        return withDisclaimer(
+        if (notes.isEmpty()) return response("No clinical notes saved yet.")
+        return response(
             notes.joinToString(separator = "\n") { note -> "• ${note.title}: ${note.content}" }
         )
     }
 
     private suspend fun favouritesResponse(): String {
         val favourites = clinicalToolsRepository.getAllFavourites()
-        if (favourites.isEmpty()) return withDisclaimer("No favourite remedies saved yet.")
+        if (favourites.isEmpty()) return response("No favourite remedies saved yet.")
         val remedies = remedyDao.getAllRemedies()
         val lines = favourites.map { favourite ->
             val remedy = remedies.firstOrNull { it.name.equals(favourite.remedyName, ignoreCase = true) }
             if (remedy == null) "• ${favourite.remedyName}" else "• ${remedy.name}: ${remedy.keyNotes}"
         }
-        return withDisclaimer(lines.joinToString(separator = "\n"))
+        return response(lines.joinToString(separator = "\n"))
     }
 
     private suspend fun knowledgeSearch(question: String): String {
         val keywords = extractKeywords(question)
-        if (keywords.isEmpty()) return withDisclaimer("Tell me what you want to search in your notes or remedy library.")
+        if (keywords.isEmpty()) return response("Tell me what you want to search in your notes or remedy library.")
         val notes = clinicalToolsRepository.getAllNotes()
         val remedies = remedyDao.getAllRemedies()
         val noteMatches = notes.filter { note ->
@@ -210,9 +210,9 @@ class DrEahmaAssistant @Inject constructor(
             }
         }.take(3)
         if (noteMatches.isEmpty() && remedyMatches.isEmpty()) {
-            return withDisclaimer("No matching notes or remedies found on this device.")
+            return response("No matching notes or remedies found on this device.")
         }
-        return withDisclaimer(
+        return response(
             buildString {
                 if (noteMatches.isNotEmpty()) {
                     append("Notes:\n")
@@ -239,29 +239,21 @@ class DrEahmaAssistant @Inject constructor(
             )
         }
         if (result.options.isEmpty()) {
-            return withDisclaimer("I could not find a matching repertory reference. Describe the symptoms in your own words, such as headache with nausea, cough since two days, or வயிற்று வலி.")
+            return response("• No matching repertory reference found. Please describe the symptom again.")
         }
-        return withDisclaimer(
+        return response(
             buildString {
-                append("Offline repertory reference options:\n")
-                result.options.forEachIndexed { index, option ->
-                    append("${index + 1}. ${option.name}")
+                result.options.forEach { option ->
+                    append("• ${option.name}")
                     if (option.sources.isNotEmpty()) {
                         append(" — ${option.sources.take(2).joinToString(", ")}")
                         if (option.sources.size > 2) append(" +${option.sources.size - 2} more")
                     }
                     append("\n")
                     option.examples.firstOrNull()?.let { rubric ->
-                        append("   Match: ${rubric.text} (${rubric.section})\n")
+                        append("  ${rubric.text} (${rubric.section})\n")
                     }
                 }
-                if (result.rubrics.isNotEmpty()) {
-                    append("\nMatched rubrics for verification:\n")
-                    result.rubrics.take(3).forEach { rubric ->
-                        append("• ${rubric.text} — ${rubric.sourceTitle}: ${rubric.section}\n")
-                    }
-                }
-                append("Historical repertory/OCR references only; verify the original text and the complete case before prescribing.")
             }.trim()
         )
     }
@@ -282,8 +274,8 @@ class DrEahmaAssistant @Inject constructor(
         return generalResponse()
     }
 
-    private fun generalResponse() = withDisclaimer(
-        "I can search the offline remedy library and multi-repertory symptom index, review the latest follow-up, check prescription safety alerts, find similar previous cases, search clinical notes and favourite remedies."
+    private fun generalResponse() = response(
+        "Ask about symptoms, remedies, previous cases, follow-ups, or safety checks."
     )
 
     private companion object {
@@ -310,6 +302,5 @@ class DrEahmaAssistant @Inject constructor(
     private fun formatDate(timestamp: Long): String =
         SimpleDateFormat("dd MMM yyyy", Locale.US).format(Date(timestamp))
 
-    private fun withDisclaimer(text: String) =
-        "$text\n\nDr. Eahma supports reference only; the doctor makes the final clinical decision. Verify remedy relationships with a qualified homeopathic materia medica."
+    private fun response(text: String) = text.trim()
 }

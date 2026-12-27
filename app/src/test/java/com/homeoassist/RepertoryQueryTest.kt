@@ -74,6 +74,21 @@ class RepertoryQueryTest {
     }
 
     @Test
+    fun separatesNegatedSymptomsFromPositiveSearchTerms() {
+        val parsed = RepertoryQuery.parse("Lipoma without pain")
+        assertEquals(listOf("lipoma"), parsed.positive)
+        assertEquals(listOf("pain"), parsed.negated)
+
+        val resumed = RepertoryQuery.parse("lipoma without pain but with fever")
+        assertEquals(listOf("lipoma", "fever"), resumed.positive)
+        assertEquals(listOf("pain"), resumed.negated)
+
+        val tamil = RepertoryQuery.parse("லிப்போமா வலியில்லாமல்")
+        assertEquals(listOf("lipoma"), tamil.positive)
+        assertEquals(listOf("pain"), tamil.negated)
+    }
+
+    @Test
     fun parsesCommonTamilCompoundsAndSentences() {
         assertEquals(listOf("headache", "head", "fever", "chill"), RepertoryQuery.terms("தலைவலிக்காய்ச்சல்"))
         assertEquals(listOf("joint", "rheumatism", "pain"), RepertoryQuery.terms("மூட்டுவலி"))

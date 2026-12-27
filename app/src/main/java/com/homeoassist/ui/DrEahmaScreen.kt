@@ -41,7 +41,7 @@ fun DrEahmaScreen(viewModel: DrEahmaViewModel, onBack: () -> Unit) {
     AppScaffold(title = "Dr. Eahma", onBack = onBack) { modifier ->
         Column(modifier.padding(16.dp)) {
             Text(
-                text = "Offline intent model with local remedy, case and multi-repertory data. The doctor makes the final clinical decision.",
+                text = "Offline reference only; verify sources and the full case with a qualified practitioner. The doctor makes the final clinical decision.",
                 style = MaterialTheme.typography.bodySmall
             )
             LazyColumn(

@@ -27,7 +27,8 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
     }
 
     suspend fun search(query: String, limit: Int = 8): RepertorySearchResult = withContext(Dispatchers.IO) {
-        val terms = RepertoryQuery.terms(query)
+        val parsed = RepertoryQuery.parse(query)
+        val terms = parsed.positive
         if (terms.isEmpty()) {
             return@withContext RepertorySearchResult(emptyList(), emptyList())
         }
@@ -53,7 +54,7 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
             matches
         }
         val links = loadLinks(db, candidates.map { it.id })
-        RepertoryRanker.rank(candidates, links, terms, limit.coerceAtLeast(1), query)
+        RepertoryRanker.rank(candidates, links, terms, limit.coerceAtLeast(1), query, parsed.negated)
     }
 
     private fun database(): SQLiteDatabase = synchronized(lock) {
