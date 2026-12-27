@@ -9,25 +9,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF00696D),
+    primary = Color(0xFFB42318),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF9FD4D6),
-    onPrimaryContainer = Color(0xFF002021),
-    secondary = Color(0xFF4A6363),
+    primaryContainer = Color(0xFFF9D7D5),
+    onPrimaryContainer = Color(0xFF5F0F0F),
+    secondary = Color(0xFF173A6B),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCCE8E8),
-    onSecondaryContainer = Color(0xFF051F1F)
+    secondaryContainer = Color(0xFFDCE6F5),
+    onSecondaryContainer = Color(0xFF102A4C)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF83D3D5),
-    onPrimary = Color(0xFF00383A),
-    primaryContainer = Color(0xFF004F52),
-    onPrimaryContainer = Color(0xFF9FD4D6),
-    secondary = Color(0xFFB0CCCC),
-    onSecondary = Color(0xFF1F3535),
-    secondaryContainer = Color(0xFF334B4B),
-    onSecondaryContainer = Color(0xFFCCE8E8)
+    primary = Color(0xFFFF8A80),
+    onPrimary = Color(0xFF5F0F0F),
+    primaryContainer = Color(0xFF7F1D1D),
+    onPrimaryContainer = Color(0xFFFFDAD6),
+    secondary = Color(0xFF9DB9E8),
+    onSecondary = Color(0xFF102A4C),
+    secondaryContainer = Color(0xFF274C77),
+    onSecondaryContainer = Color(0xFFDCE6F5)
 )
 
 @Composable

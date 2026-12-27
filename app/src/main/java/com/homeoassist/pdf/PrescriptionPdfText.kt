@@ -13,7 +13,7 @@ object PrescriptionPdfText {
         visit: VisitEntity,
         prescriptions: List<PrescriptionEntity>
     ): List<String> = buildList {
-        add("National Homoeo Medicals")
+        add("Cherry")
         add("Chintadripet, Chennai")
         add("Dr. C. Abraham, Homeopathic Practitioner")
         add("")

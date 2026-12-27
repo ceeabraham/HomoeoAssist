@@ -46,7 +46,7 @@ object PrescriptionPdfGenerator {
             }
         }
 
-        drawQrCode(canvas, "HomoeoAssist:${patient.patientNumber}:${visit.id}", 420f, PAGE_HEIGHT - 150f, 100)
+        drawQrCode(canvas, "Cherry:${patient.patientNumber}:${visit.id}", 420f, PAGE_HEIGHT - 150f, 100)
         document.finishPage(page)
         document.writeTo(outputStream)
         document.close()

@@ -52,7 +52,7 @@ class PrescriptionPdfTextTest {
         val lines = PrescriptionPdfText.buildLines(patient, visit, prescriptions)
         val text = lines.joinToString("\n")
 
-        assertTrue(text.contains("National Homoeo Medicals"))
+        assertTrue(text.contains("Cherry"))
         assertTrue(text.contains("Test Patient"))
         assertTrue(text.contains("Sulphur 30"))
         assertTrue(text.contains("4 pills"))

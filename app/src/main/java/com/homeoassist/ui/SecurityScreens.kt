@@ -74,7 +74,7 @@ private fun LockScreen(viewModel: SecurityViewModel, error: String?) {
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("HomoeoAssist is locked", style = MaterialTheme.typography.headlineSmall)
+        Text("Cherry is locked", style = MaterialTheme.typography.headlineSmall)
         LabeledField("PIN", pin, { pin = it }, singleLine = true, password = true, number = true)
         if (error != null) Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         Button(
@@ -106,7 +106,7 @@ private fun authenticate(activity: FragmentActivity, onSuccess: () -> Unit) {
         }
     )
     val info = BiometricPrompt.PromptInfo.Builder()
-        .setTitle("Unlock HomoeoAssist")
+        .setTitle("Unlock Cherry")
         .setSubtitle("Use your fingerprint or face")
         .setNegativeButtonText("Cancel")
         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)

@@ -18,7 +18,7 @@ class RenewalReminderReceiver : BroadcastReceiver() {
         ) {
             return
         }
-        val message = "Your HomoeoAssist paid plan expires soon. Remember to renew in Google Play."
+        val message = "Your Cherry paid plan expires soon. Remember to renew in Google Play."
         val notificationManager = NotificationManagerCompat.from(context)
         val channel = NotificationChannelCompat.Builder(
             CHANNEL_ID,

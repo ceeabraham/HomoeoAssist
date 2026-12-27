@@ -1,9 +1,13 @@
 package com.homeoassist.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -19,9 +23,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.homeoassist.R
 import com.homeoassist.data.repository.TodayStats
 import com.homeoassist.viewmodel.BackupReminderViewModel
 import com.homeoassist.viewmodel.ClinicViewModel
@@ -51,12 +58,32 @@ fun DashboardScreen(
         todayStats = viewModel.buildTodayStats()
     }
 
-    AppScaffold(title = "HomoeoAssist") { modifier ->
+    AppScaffold(title = "Cherry") { modifier ->
         Column(
             modifier = modifier
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
+            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.cherry_logo),
+                        contentDescription = "Cherry logo",
+                        modifier = Modifier.size(72.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column {
+                        Text("Cherry", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            text = "Offline clinic companion",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
             Text("Clinic overview", style = MaterialTheme.typography.headlineSmall)
             todayStats?.let { stats ->
                 Row(modifier = Modifier.padding(vertical = 8.dp)) {
