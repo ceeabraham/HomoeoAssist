@@ -59,11 +59,15 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
     private fun openDatabase(): SQLiteDatabase {
         val directory = appContext.getDir(DATABASE_DIRECTORY, Context.MODE_PRIVATE)
         val databaseFile = File(directory, DATABASE_FILE_NAME)
-        if (!databaseFile.exists() || databaseFile.length() == 0L) {
+        val fingerprintFile = File(directory, "${databaseFile.name}.sha256")
+        val assetFingerprint = openDatabaseAsset().use { RepertoryFingerprint.of(it) }
+        val cachedFingerprint = if (fingerprintFile.exists()) fingerprintFile.readText().trim() else null
+        if (!databaseFile.exists() || databaseFile.length() == 0L || cachedFingerprint != assetFingerprint) {
             if (databaseFile.exists() && !databaseFile.delete()) {
-                throw IllegalStateException("The empty offline repertory cache could not be replaced")
+                throw IllegalStateException("The outdated offline repertory cache could not be replaced")
             }
             installDatabase(databaseFile)
+            fingerprintFile.writeText(assetFingerprint)
         }
         return try {
             SQLiteDatabase.openDatabase(
@@ -86,9 +90,7 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
                 throw IllegalStateException("The offline repertory asset was empty")
             }
             if (!temporaryFile.renameTo(databaseFile)) {
-                if (!databaseFile.exists() || databaseFile.length() == 0L) {
-                    throw IllegalStateException("The offline repertory database could not be installed")
-                }
+                throw IllegalStateException("The offline repertory database could not be installed")
             }
         } catch (error: Exception) {
             throw IllegalStateException("The offline repertory database could not be installed", error)

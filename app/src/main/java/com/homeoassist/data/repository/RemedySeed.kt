@@ -130,6 +130,19 @@ object RemedySeed {
         )
     )
 
+    fun findWithFallback(question: String, primary: List<RemedyEntity>): RemedyEntity? {
+        fun find(remedies: List<RemedyEntity>): RemedyEntity? {
+            val normalized = question.lowercase()
+            return remedies.firstOrNull { remedy ->
+                normalized.contains(remedy.name.lowercase()) ||
+                    remedy.aliases.split(',').any { alias ->
+                        alias.isNotBlank() && normalized.contains(alias.trim().lowercase())
+                    }
+            }
+        }
+        return find(primary) ?: find(items)
+    }
+
     private fun r(
         name: String,
         aliases: String = "",

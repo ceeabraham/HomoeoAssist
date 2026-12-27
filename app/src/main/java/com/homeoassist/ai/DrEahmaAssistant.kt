@@ -55,14 +55,14 @@ class DrEahmaAssistant @Inject constructor(
 
     private suspend fun remedyReference(question: String): String {
         val remedies = try {
-            remedyDao.getAllRemedies().ifEmpty { RemedySeed.items }
+            remedyDao.getAllRemedies()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
             Log.w(TAG, "Remedy database unavailable; using bundled reference", error)
-            RemedySeed.items
+            emptyList()
         }
-        val remedy = findRemedy(question, remedies)
+        val remedy = RemedySeed.findWithFallback(question, remedies)
             ?: return withDisclaimer("I could not find that remedy in the offline library. Please enter the remedy name exactly as listed.")
         return withDisclaimer(
             buildString {
