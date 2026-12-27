@@ -57,7 +57,7 @@ class PatientRepository @Inject constructor(
                 allergies = allergies?.trim()?.ifEmpty { null },
                 medicalHistory = medicalHistory?.trim()?.ifEmpty { null },
                 familyHistory = familyHistory?.trim()?.ifEmpty { null },
-                pregnancyStatus = pregnancyStatus?.trim()?.ifEmpty { null },
+                pregnancyStatus = PatientFormRules.pregnancyStatusForSave(gender, pregnancyStatus),
                 emergencyContact = emergencyContact?.trim()?.ifEmpty { null },
                 occupation = occupation?.trim()?.ifEmpty { null },
                 maritalStatus = maritalStatus?.trim()?.ifEmpty { null },

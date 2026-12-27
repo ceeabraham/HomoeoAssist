@@ -58,11 +58,13 @@ fun LabeledField(
     modifier: Modifier = Modifier,
     singleLine: Boolean = false,
     password: Boolean = false,
-    number: Boolean = false
+    number: Boolean = false,
+    enabled: Boolean = true
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
+        enabled = enabled,
         label = { Text(label) },
         modifier = modifier.fillMaxWidth(),
         singleLine = singleLine,

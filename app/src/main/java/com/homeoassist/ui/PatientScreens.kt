@@ -35,6 +35,7 @@ import com.homeoassist.data.entity.FollowUpEntity
 import com.homeoassist.data.entity.PaymentEntity
 import com.homeoassist.data.entity.PrescriptionEntity
 import com.homeoassist.data.entity.VisitEntity
+import com.homeoassist.data.repository.PatientFormRules
 import com.homeoassist.pdf.PrescriptionPdfText
 import com.homeoassist.viewmodel.ClinicViewModel
 import com.homeoassist.viewmodel.PdfViewModel
@@ -145,8 +146,11 @@ fun AddPatientScreen(
             DropdownField(
                 label = "Gender",
                 value = gender,
-                options = listOf("Not specified", "Male", "Female", "Transgender"),
-                onValueChange = { gender = it }
+                options = PatientFormRules.genderOptions,
+                onValueChange = { selected ->
+                    gender = selected
+                    if (!PatientFormRules.isPregnancyEnabled(selected)) pregnancyStatus = ""
+                }
             )
             LabeledField(
                 label = "Age (or auto from DOB)",
@@ -207,7 +211,19 @@ fun AddPatientScreen(
             LabeledField("Allergies", allergies, { allergies = it })
             LabeledField("Medical history", medicalHistory, { medicalHistory = it })
             LabeledField("Family history", familyHistory, { familyHistory = it })
-            LabeledField("Pregnancy status", pregnancyStatus, { pregnancyStatus = it }, singleLine = true)
+            LabeledField(
+                label = "Pregnancy status",
+                value = pregnancyStatus,
+                onValueChange = { pregnancyStatus = it },
+                singleLine = true,
+                enabled = PatientFormRules.isPregnancyEnabled(gender)
+            )
+            if (!PatientFormRules.isPregnancyEnabled(gender)) {
+                Text(
+                    text = "Pregnancy status is disabled for Male.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             LabeledField("Emergency contact", emergencyContact, { emergencyContact = it }, singleLine = true)
             LabeledField("Occupation", occupation, { occupation = it }, singleLine = true)
             DropdownField(
@@ -250,7 +266,7 @@ fun AddPatientScreen(
                                 allergies = allergies,
                                 medicalHistory = medicalHistory,
                                 familyHistory = familyHistory,
-                                pregnancyStatus = pregnancyStatus,
+                                pregnancyStatus = PatientFormRules.pregnancyStatusForSave(gender, pregnancyStatus),
                                 emergencyContact = emergencyContact,
                                 occupation = occupation,
                                 maritalStatus = maritalStatus,
