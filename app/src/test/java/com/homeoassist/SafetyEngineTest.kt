@@ -129,6 +129,23 @@ class SafetyEngineTest {
     }
 
     @Test
+    fun bellAndRhusToxHaveConfiguredRelationshipReferences() {
+        val remedies = RemedySeed.withRelationshipReferences(emptyList()).map {
+            RemedySafetyInfo(it.name, it.inimical, it.antidotes, it.complementary, it.followsWell, it.aliases)
+        }
+        val references = SafetyEngine.relationshipReferences(
+            listOf(
+                PrescriptionSafetyInput("Belladonna", ""),
+                PrescriptionSafetyInput("Rhus Tox", "")
+            ),
+            remedies
+        )
+
+        assertTrue(references.any { it.contains("Complementary") })
+        assertTrue(references.none { it.contains("Follows-well") })
+    }
+
+    @Test
     fun detectsSeedAntidoteAndInimicalBlendWarnings() {
         val remedies = RemedySeed.withRelationshipReferences(emptyList()).map {
             RemedySafetyInfo(it.name, it.inimical, it.antidotes, it.complementary, it.followsWell, it.aliases)

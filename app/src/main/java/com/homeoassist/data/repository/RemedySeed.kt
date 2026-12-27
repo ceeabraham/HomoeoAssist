@@ -5,7 +5,7 @@ import com.homeoassist.data.entity.RemedyEntity
 object RemedySeed {
     val items = listOf(
         r(
-            "Sulphur", aliases = "S", keyNotes = "Itching, burning and heat; traditional keynotes include restlessness and worse from heat.",
+            "Sulphur", aliases = "S, Sulp", keyNotes = "Itching, burning and heat; traditional keynotes include restlessness and worse from heat.",
             complementary = "Calc Carbonicum", antidotes = "Camphor, Coffee", inimical = "Camphor",
             followsWell = "Calc Carbonicum, Lycopodium", duration = "Long", miasm = "Psoric, Sycotic, Syphilitic", thermals = "Hot"
         ),
@@ -50,7 +50,7 @@ object RemedySeed {
             followsWell = "Rhus Tox", duration = "Medium", miasm = "Psoric, Sycotic", thermals = "Hot"
         ),
         r(
-            "Rhus Tox", aliases = "Rhus t", keyNotes = "Traditional keynotes include better from gentle motion and worse from rest.",
+            "Rhus Tox", aliases = "Rhus t, Rhus", keyNotes = "Traditional keynotes include better from gentle motion and worse from rest.",
             complementary = "Bryonia, Belladonna", antidotes = "Camphor, Coffee", inimical = "Camphor",
             followsWell = "Bryonia", duration = "Medium", miasm = "Psoric, Sycotic", thermals = "Chilly"
         ),
@@ -134,7 +134,15 @@ object RemedySeed {
     private val whitespaceRegex = Regex("\\s+")
 
     fun find(question: String, remedies: List<RemedyEntity>): RemedyEntity? =
-        remedies.firstOrNull { contains(question, it) }
+        findAll(question, remedies).firstOrNull()
+
+    fun findAll(question: String, remedies: List<RemedyEntity>): List<RemedyEntity> {
+        val exact = remedies.filter { contains(question, it) }
+        val abbreviated = remedies.filter { remedy ->
+            remedy !in exact && hasUniquePrefix(question, remedy, remedies)
+        }
+        return (exact + abbreviated).distinctBy { it.name.lowercase() }
+    }
 
     fun contains(question: String, remedy: RemedyEntity): Boolean {
         val normalizedQuestion = " ${normalize(question)} "
@@ -143,6 +151,21 @@ object RemedySeed {
             .filter { it.isNotBlank() }
             .any { name -> normalizedQuestion.contains(" $name ") }
     }
+
+    private fun hasUniquePrefix(question: String, remedy: RemedyEntity, remedies: List<RemedyEntity>): Boolean {
+        val tokens = normalize(question).split(' ').filter { it.length >= 3 }
+        val candidates = remedies.distinctBy { it.name.lowercase() }
+        return tokens.any { token ->
+            val matches = candidates.filter { matchesPrefix(it, token) }
+            matches.size == 1 && matches.first().name.equals(remedy.name, ignoreCase = true)
+        }
+    }
+
+    private fun matchesPrefix(remedy: RemedyEntity, token: String): Boolean =
+        (listOf(remedy.name) + remedy.aliases.split(','))
+            .map { normalize(it) }
+            .flatMap { it.split(' ') }
+            .any { it.startsWith(token) }
 
     fun withRelationshipReferences(primary: List<RemedyEntity>): List<RemedyEntity> {
         val referenced = items.flatMap { remedy ->

@@ -117,10 +117,14 @@ class DrEahmaAssistant @Inject constructor(
             emptyList()
         }
         val remedies = RemedySeed.withRelationshipReferences(storedRemedies)
+        val mentioned = RemedySeed.findAll(question, remedies)
+        if (mentioned.size == 1) {
+            val details = RemedyRelationshipDetails.format(question, mentioned.first())
+            if (details.isNotBlank()) return response(details)
+        }
         val recentVisit = visitDao.recentVisits().firstOrNull()
         val patient = recentVisit?.let { patientDao.getPatient(it.patientId) }
         val savedPrescriptions = recentVisit?.let { prescriptionDao.getPrescriptions(it.id) }.orEmpty()
-        val mentioned = remedies.filter { remedy -> containsRemedy(question, remedy) }
         val items = if (mentioned.isNotEmpty()) {
             mentioned.map { PrescriptionSafetyInput(it.name, "") }
         } else {
@@ -284,9 +288,6 @@ class DrEahmaAssistant @Inject constructor(
 
     private fun findRemedy(question: String, remedies: List<RemedyEntity>): RemedyEntity? =
         RemedySeed.find(question, remedies)
-
-    private fun containsRemedy(question: String, remedy: RemedyEntity): Boolean =
-        RemedySeed.contains(question, remedy)
 
     private fun extractKeywords(question: String): List<String> {
         val stopWords = setOf(

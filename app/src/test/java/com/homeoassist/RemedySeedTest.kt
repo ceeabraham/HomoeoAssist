@@ -30,6 +30,26 @@ class RemedySeedTest {
         assertFalse(RemedySeed.contains("can blend Bryonia and Rhus Tox", sulphur))
         assertTrue(RemedySeed.contains("S", sulphur))
         assertTrue(RemedySeed.contains("Can I blend Bryonia and Rhus Tox?", rhusTox))
+        assertTrue(RemedySeed.contains("bell + rhus ஒன்றாக கலக்கலாமா", rhusTox))
+    }
+
+    @Test
+    fun commonAliasesResolveToFullRemedyNames() {
+        val belladonna = RemedySeed.items.first { it.name == "Belladonna" }
+        val rhusTox = RemedySeed.items.first { it.name == "Rhus Tox" }
+        val sulphur = RemedySeed.items.first { it.name == "Sulphur" }
+
+        assertEquals("Belladonna", RemedySeed.find("Bell", listOf(belladonna))?.name)
+        assertEquals("Rhus Tox", RemedySeed.find("Rhus", listOf(rhusTox))?.name)
+        assertEquals("Sulphur", RemedySeed.find("Sulp", listOf(sulphur))?.name)
+    }
+
+    @Test
+    fun uniquePrefixesResolveAndAmbiguousPrefixesStayUnmatched() {
+        assertEquals("Belladonna", RemedySeed.find("Bellad", RemedySeed.items)?.name)
+        assertEquals("Rhus Tox", RemedySeed.find("Rhu", RemedySeed.items)?.name)
+        assertEquals("Sulphur", RemedySeed.find("Sulp", RemedySeed.items)?.name)
+        assertTrue(RemedySeed.findAll("Calc", RemedySeed.items).none { it.name.startsWith("Calc") })
     }
 
     @Test
