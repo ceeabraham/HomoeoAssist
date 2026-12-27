@@ -18,6 +18,9 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
     private var database: SQLiteDatabase? = null
     private var cachedSources: List<RepertorySource>? = null
 
+    @Volatile
+    private var fts5Available = true
+
     suspend fun sources(): List<RepertorySource> = withContext(Dispatchers.IO) {
         val db = database()
         cachedSources ?: loadSources(db).also { cachedSources = it }
@@ -32,13 +35,14 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
         val sourceList = cachedSources ?: loadSources(db).also { cachedSources = it }
         val matchQuery = RepertoryQuery.matchQuery(terms)
         val matches = sourceList.flatMap { source ->
-            val broadMatches = loadCandidates(db, matchQuery, source.id, CANDIDATES_PER_SOURCE)
+            val broadMatches = loadCandidates(db, matchQuery, source.id, CANDIDATES_PER_SOURCE, terms)
             val specificMatches = terms.take(MAX_SPECIFIC_TERMS).flatMap { term ->
                 loadCandidates(
                     db,
                     RepertoryQuery.matchQuery(listOf(term)),
                     source.id,
-                    SPECIFIC_CANDIDATES_PER_TERM
+                    SPECIFIC_CANDIDATES_PER_TERM,
+                    listOf(term)
                 )
             }
             (broadMatches + specificMatches).distinctBy { it.id }
@@ -159,8 +163,19 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
         terms: List<String>
     ): List<RepertoryCandidate> = sources.flatMap { source ->
         terms.take(MAX_SPECIFIC_TERMS).flatMap { term ->
-            loadCandidates(db, "$term*", source.id, SPECIFIC_CANDIDATES_PER_TERM) +
-                loadLikeCandidates(db, term, source.id, SPECIFIC_CANDIDATES_PER_TERM)
+            val candidates = loadCandidates(
+                db,
+                "$term*",
+                source.id,
+                SPECIFIC_CANDIDATES_PER_TERM,
+                listOf(term)
+            )
+            val likeCandidates = if (fts5Available) {
+                loadLikeCandidates(db, listOf(term), source.id, SPECIFIC_CANDIDATES_PER_TERM)
+            } else {
+                emptyList()
+            }
+            candidates + likeCandidates
         }
     }.distinctBy { it.id }
 
@@ -168,39 +183,74 @@ class RepertoryRepository @Inject constructor(@ApplicationContext context: Conte
         db: SQLiteDatabase,
         matchQuery: String,
         sourceId: String,
-        limit: Int
-    ): List<RepertoryCandidate> = readCandidates(
-        db,
-        """
-        SELECT r.id, r.source_id, s.title AS source_title, r.section, r.parent, r.text, f.rank
-        FROM rubrics_fts f
-        JOIN rubrics r ON r.id = f.rowid
-        JOIN sources s ON s.id = r.source_id
-        WHERE rubrics_fts MATCH ? AND r.source_id = ?
-        ORDER BY rank
-        LIMIT ?
-        """.trimIndent(),
-        arrayOf(matchQuery, sourceId, limit.toString())
-    )
+        limit: Int,
+        fallbackTerms: List<String>
+    ): List<RepertoryCandidate> {
+        if (!fts5Available) {
+            return loadLikeCandidates(db, fallbackTerms, sourceId, limit)
+        }
+        return try {
+            readCandidates(
+                db,
+                """
+                SELECT r.id, r.source_id, s.title AS source_title, r.section, r.parent, r.text, f.rank
+                FROM rubrics_fts f
+                JOIN rubrics r ON r.id = f.rowid
+                JOIN sources s ON s.id = r.source_id
+                WHERE rubrics_fts MATCH ? AND r.source_id = ?
+                ORDER BY rank
+                LIMIT ?
+                """.trimIndent(),
+                arrayOf(matchQuery, sourceId, limit.toString())
+            )
+        } catch (error: Exception) {
+            if (!isFts5Unavailable(error)) throw error
+            fts5Available = false
+            loadLikeCandidates(db, fallbackTerms, sourceId, limit)
+        }
+    }
+
+    private fun isFts5Unavailable(error: Throwable): Boolean {
+        val seen = mutableSetOf<Throwable>()
+        var current: Throwable? = error
+        while (current != null) {
+            if (!seen.add(current)) break
+            if (current.message?.contains("no such module: fts5", ignoreCase = true) == true) return true
+            current = current.cause
+        }
+        return false
+    }
 
     private fun loadLikeCandidates(
         db: SQLiteDatabase,
-        term: String,
+        terms: List<String>,
         sourceId: String,
         limit: Int
     ): List<RepertoryCandidate> {
-        val pattern = "%$term%"
+        val uniqueTerms = terms.filter { it.isNotBlank() }.distinct()
+        if (uniqueTerms.isEmpty()) return emptyList()
+        val conditions = uniqueTerms.joinToString(" OR ") {
+            "(r.text LIKE ? OR r.section LIKE ? OR r.parent LIKE ?)"
+        }
+        val args = mutableListOf(sourceId)
+        uniqueTerms.forEach { term ->
+            val pattern = "%$term%"
+            args.add(pattern)
+            args.add(pattern)
+            args.add(pattern)
+        }
+        args.add(limit.toString())
         return readCandidates(
             db,
             """
             SELECT r.id, r.source_id, s.title AS source_title, r.section, r.parent, r.text, 0.0 AS rank
             FROM rubrics r
             JOIN sources s ON s.id = r.source_id
-            WHERE r.source_id = ? AND (r.text LIKE ? OR r.section LIKE ? OR r.parent LIKE ?)
+            WHERE r.source_id = ? AND ($conditions)
             ORDER BY r.id
             LIMIT ?
             """.trimIndent(),
-            arrayOf(sourceId, pattern, pattern, pattern, limit.toString())
+            args.toTypedArray()
         )
     }
 
