@@ -27,23 +27,67 @@ object RepertoryQuery {
         "புண்" to listOf("ulcer", "ulceration"),
         "ஊறல்" to listOf("ulcer", "sore"),
         "வயிற்றுப்போக்கு" to listOf("diarrhea", "stool"),
+        "பேதி" to listOf("diarrhea", "stool"),
         "மலச்சிக்கல்" to listOf("constipation", "stool"),
         "தூக்கம்" to listOf("sleep", "insomnia"),
         "பயம்" to listOf("fear", "anxiety"),
         "பதற்றம்" to listOf("anxiety", "restlessness"),
         "தோல்" to listOf("skin", "eruption"),
         "மூட்டு" to listOf("joint", "rheumatism"),
+        "கழுத்து" to listOf("neck", "cervical"),
+        "கழுத்துவலி" to listOf("neck", "cervical", "pain"),
         "முதுகு" to listOf("back"),
         "தலைச்சுற்றல்" to listOf("vertigo", "dizziness"),
         "கண்" to listOf("eye", "vision"),
         "காது" to listOf("ear", "hearing"),
         "மூக்கு" to listOf("nose", "coryza"),
         "தொண்டை" to listOf("throat", "tonsil"),
+        "தொண்டைவலி" to listOf("throat", "tonsil", "pain"),
         "மார்பு" to listOf("chest", "respiration"),
         "இதயம்" to listOf("heart", "palpitation"),
         "சிறுநீர்" to listOf("urine", "kidney"),
-        "மாதவிடாய்" to listOf("menses", "menstrual")
+        "மாதவிடாய்" to listOf("menses", "menstrual"),
+        "தலை" to listOf("head"),
+        "ஜுரம்" to listOf("fever"),
+        "வாந்தி" to listOf("vomiting"),
+        "குமட்டல்" to listOf("nausea"),
+        "அஜீரணம்" to listOf("indigestion", "digestive"),
+        "அமிலம்" to listOf("acidity"),
+        "நெஞ்செரிச்சல்" to listOf("heartburn", "acidity"),
+        "பசி" to listOf("appetite"),
+        "பசியின்மை" to listOf("appetite", "anorexia"),
+        "தடிப்பு" to listOf("rash", "eruption"),
+        "வீக்கம்" to listOf("swelling"),
+        "கட்டி" to listOf("lump"),
+        "காயம்" to listOf("wound", "injury"),
+        "மயக்கம்" to listOf("fainting", "syncope"),
+        "மூட்டுவலி" to listOf("joint", "rheumatism", "pain"),
+        "முதுகுவலி" to listOf("back", "pain"),
+        "மார்புவலி" to listOf("chest", "respiration", "pain"),
+        "காதுவலி" to listOf("ear", "hearing", "pain"),
+        "கண்வலி" to listOf("eye", "vision", "pain"),
+        "மூக்கடைப்பு" to listOf("nose", "coryza"),
+        "நீர்க்கடுப்பு" to listOf("urine", "kidney", "burning"),
+        "சிறுநீர்க்கடுப்பு" to listOf("urine", "kidney", "burning", "dysuria"),
+        "மாதவிடாய்வலி" to listOf("menses", "menstrual", "pain"),
+        "தூக்கமின்மை" to listOf("sleep", "insomnia"),
+        "தாகம்" to listOf("thirst"),
+        "வியர்வை" to listOf("sweating"),
+        "நடுக்கம்" to listOf("trembling"),
+        "வலிப்பு" to listOf("convulsion", "seizure"),
+        "பலவீனம்" to listOf("weakness"),
+        "கோபம்" to listOf("anger", "irritability"),
+        "உடல்" to listOf("body"),
+        "உடல்வலி" to listOf("body", "pain"),
+        "தசை" to listOf("muscle"),
+        "தசைவலி" to listOf("muscle", "pain"),
+        "எலும்பு" to listOf("bone"),
+        "எலும்புவலி" to listOf("bone", "pain"),
+        "நரம்பு" to listOf("nerve"),
+        "நரம்புவலி" to listOf("nerve", "pain"),
     )
+
+    private val tamilPhraseKeys = tamilSynonyms.keys.sortedByDescending { it.length }
 
     private val tokenAliases = mapOf(
         "headaches" to "headache",
@@ -83,6 +127,10 @@ object RepertoryQuery {
         "sleep", "insomnia", "anxiety", "skin", "stomach", "menses", "ulcer", "ulcers",
         "ulceration", "sore"
     )
+
+    private val routableEnglishTerms = englishSymptomTerms +
+        tamilSynonyms.values.flatten() +
+        englishSynonyms.keys
 
     private val nonRepertoryCues = listOf(
         "previous", "similar", "past case", "follow up", "follow-up", "review", "safety",
@@ -144,12 +192,17 @@ object RepertoryQuery {
             return false
         }
         val tokens = tokenize(query).toSet()
-        if (tokens.any { token -> token in englishSymptomTerms || token in tamilSynonyms || token in tokenAliases }) {
+        if (tokens.any { token -> token in routableEnglishTerms || token in tokenAliases } || hasTamilSymptom(query)) {
             return true
         }
         val hasClinicalLanguage = tokens.any { it in clinicalLanguageMarkers }
         val hasContent = tokens.any { it !in stopWords && it !in clinicalLanguageMarkers }
         return hasClinicalLanguage && hasContent
+    }
+
+    private fun hasTamilSymptom(query: String): Boolean = tokenize(query).any { token ->
+        token.any { it.code in 0x0B80..0x0BFF } &&
+            (tamilSynonyms[token] != null || tamilCompoundTerms(token).isNotEmpty())
     }
 
     fun tokenize(value: String): List<String> = tokenRegex.findAll(value.lowercase())
@@ -158,13 +211,34 @@ object RepertoryQuery {
 
     fun terms(query: String): List<String> = tokenize(query)
         .filter { it.length >= 2 && it !in stopWords }
-        .flatMap { token ->
-            val normalizedToken = tokenAliases[token] ?: token
-            tamilSynonyms[normalizedToken] ?: englishSynonyms[normalizedToken] ?: listOf(normalizedToken)
-        }
+        .flatMap { token -> termsForToken(tokenAliases[token] ?: token) }
         .filter { term -> term.all { character -> character in 'a'..'z' || character in '0'..'9' } }
         .distinct()
         .take(12)
+
+    private fun termsForToken(token: String): List<String> {
+        tamilSynonyms[token]?.let { return it }
+        englishSynonyms[token]?.let { return it }
+        val compoundTerms = tamilCompoundTerms(token)
+        return if (compoundTerms.isNotEmpty()) compoundTerms else listOf(token)
+    }
+
+    private fun tamilCompoundTerms(token: String): List<String> {
+        if (token.none { it.code in 0x0B80..0x0BFF }) return emptyList()
+        val normalized = token.filter { it.code in 0x0B80..0x0BFF }
+        val result = mutableListOf<String>()
+        var index = 0
+        while (index < normalized.length) {
+            val phrase = tamilPhraseKeys.firstOrNull { normalized.startsWith(it, index) }
+            if (phrase == null) {
+                index += 1
+            } else {
+                result += tamilSynonyms.getValue(phrase)
+                index += phrase.length
+            }
+        }
+        return result.distinct()
+    }
 
     fun matchQuery(terms: List<String>): String = terms.joinToString(" OR ") { term ->
         "\"${term.replace("\"", "\"\"")}\""

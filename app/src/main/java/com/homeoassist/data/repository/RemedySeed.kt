@@ -130,18 +130,48 @@ object RemedySeed {
         )
     )
 
-    fun findWithFallback(question: String, primary: List<RemedyEntity>): RemedyEntity? {
-        fun find(remedies: List<RemedyEntity>): RemedyEntity? {
-            val normalized = question.lowercase()
-            return remedies.firstOrNull { remedy ->
-                normalized.contains(remedy.name.lowercase()) ||
-                    remedy.aliases.split(',').any { alias ->
-                        alias.isNotBlank() && normalized.contains(alias.trim().lowercase())
-                    }
-            }
-        }
-        return find(primary) ?: find(items)
+    private val nonWordRegex = Regex("[^\\p{L}\\p{M}\\p{N}]+")
+    private val whitespaceRegex = Regex("\\s+")
+
+    fun find(question: String, remedies: List<RemedyEntity>): RemedyEntity? =
+        remedies.firstOrNull { contains(question, it) }
+
+    fun contains(question: String, remedy: RemedyEntity): Boolean {
+        val normalizedQuestion = " ${normalize(question)} "
+        return (listOf(remedy.name) + remedy.aliases.split(','))
+            .map { normalize(it) }
+            .filter { it.isNotBlank() }
+            .any { name -> normalizedQuestion.contains(" $name ") }
     }
+
+    fun withRelationshipReferences(primary: List<RemedyEntity>): List<RemedyEntity> {
+        val referenced = items.flatMap { remedy ->
+            listOf(remedy.inimical, remedy.antidotes, remedy.complementary, remedy.followsWell)
+                .flatMap { it.split(',', ';') }
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .map { RemedyEntity(name = it) }
+        }
+        val merged = linkedMapOf<String, RemedyEntity>()
+        (primary + items + referenced).forEach { remedy ->
+            val key = remedy.name.lowercase()
+            val existing = merged[key]
+            merged[key] = if (existing == null) remedy else existing.copy(
+                aliases = existing.aliases.ifBlank { remedy.aliases },
+                complementary = existing.complementary.ifBlank { remedy.complementary },
+                antidotes = existing.antidotes.ifBlank { remedy.antidotes },
+                inimical = existing.inimical.ifBlank { remedy.inimical },
+                followsWell = existing.followsWell.ifBlank { remedy.followsWell }
+            )
+        }
+        return merged.values.toList()
+    }
+
+    fun findWithFallback(question: String, primary: List<RemedyEntity>): RemedyEntity? =
+        find(question, primary) ?: find(question, items)
+
+    private fun normalize(value: String): String =
+        value.lowercase().replace(nonWordRegex, " ").trim().replace(whitespaceRegex, " ")
 
     private fun r(
         name: String,

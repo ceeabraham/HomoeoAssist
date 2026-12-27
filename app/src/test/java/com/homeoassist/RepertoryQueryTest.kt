@@ -66,7 +66,18 @@ class RepertoryQueryTest {
         assertEquals(listOf("stomach", "abdomen", "pain"), RepertoryQuery.terms("வயிற்றில்"))
         assertEquals(listOf("stomach", "abdomen", "pain"), RepertoryQuery.terms("வயிற்றுவலி"))
         assertTrue(RepertoryQuery.isRepertoryRequest("வயிற்றுவலி"))
+        assertEquals(listOf("neck", "cervical", "pain"), RepertoryQuery.terms("கழுத்து வலி"))
+        assertEquals(listOf("neck", "cervical", "pain"), RepertoryQuery.terms("கழுத்துவலி"))
+        assertTrue(RepertoryQuery.isRepertoryRequest("கழுத்து வலி"))
         assertEquals(listOf("ulcer", "ulceration"), RepertoryQuery.terms("புண்"))
         assertTrue(RepertoryQuery.terms("அறியப்படாத").isEmpty())
+    }
+
+    @Test
+    fun parsesCommonTamilCompoundsAndSentences() {
+        assertEquals(listOf("headache", "head", "fever", "chill"), RepertoryQuery.terms("தலைவலிக்காய்ச்சல்"))
+        assertEquals(listOf("joint", "rheumatism", "pain"), RepertoryQuery.terms("மூட்டுவலி"))
+        assertTrue(RepertoryQuery.isRepertoryRequest("எனக்கு கழுத்து வலி"))
+        assertTrue(RepertoryQuery.isRepertoryRequest("neck"))
     }
 }

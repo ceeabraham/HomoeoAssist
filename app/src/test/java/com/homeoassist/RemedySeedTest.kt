@@ -3,6 +3,7 @@ package com.homeoassist
 import com.homeoassist.data.entity.RemedyEntity
 import com.homeoassist.data.repository.RemedySeed
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,6 +21,30 @@ class RemedySeedTest {
         assertEquals("Aconitum", seedMatch?.name)
         val primaryMatch = RemedySeed.findWithFallback("Belladonna", listOf(primary))
         assertEquals("primary", primaryMatch?.keyNotes)
+    }
+
+    @Test
+    fun matchingUsesWordBoundariesForShortAliases() {
+        val sulphur = RemedySeed.items.first { it.name == "Sulphur" }
+        val rhusTox = RemedySeed.items.first { it.name == "Rhus Tox" }
+        assertFalse(RemedySeed.contains("can blend Bryonia and Rhus Tox", sulphur))
+        assertTrue(RemedySeed.contains("S", sulphur))
+        assertTrue(RemedySeed.contains("Can I blend Bryonia and Rhus Tox?", rhusTox))
+    }
+
+    @Test
+    fun relationshipReferencesIncludeSafetyOnlyRemedies() {
+        val remedies = RemedySeed.withRelationshipReferences(emptyList())
+        assertTrue(remedies.any { it.name == "Camphor" })
+        assertTrue(remedies.any { it.name == "Coffee" })
+    }
+
+    @Test
+    fun relationshipMergeFillsBlankRoomDetails() {
+        val remedies = RemedySeed.withRelationshipReferences(listOf(RemedyEntity(name = "Sulphur")))
+        val sulphur = remedies.first { it.name == "Sulphur" }
+        assertTrue(sulphur.inimical.isNotBlank())
+        assertTrue(sulphur.antidotes.isNotBlank())
     }
 
     @Test

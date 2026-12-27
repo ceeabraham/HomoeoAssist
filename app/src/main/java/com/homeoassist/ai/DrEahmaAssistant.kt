@@ -32,6 +32,9 @@ class DrEahmaAssistant @Inject constructor(
 ) {
     suspend fun answer(question: String): String {
         val text = question.trim()
+        if (DrEahmaRequestRouter.isSafetyCheckRequest(text)) {
+            return safetyCheck(text)
+        }
         if (RepertoryQuery.isRepertoryRequest(text)) {
             return repertoryResponse(text)
         }
@@ -105,7 +108,15 @@ class DrEahmaAssistant @Inject constructor(
     }
 
     private suspend fun safetyCheck(question: String): String {
-        val remedies = remedyDao.getAllRemedies()
+        val storedRemedies = try {
+            remedyDao.getAllRemedies()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w(TAG, "Remedy database unavailable; using bundled safety reference", error)
+            emptyList()
+        }
+        val remedies = RemedySeed.withRelationshipReferences(storedRemedies)
         val recentVisit = visitDao.recentVisits().firstOrNull()
         val patient = recentVisit?.let { patientDao.getPatient(it.patientId) }
         val savedPrescriptions = recentVisit?.let { prescriptionDao.getPrescriptions(it.id) }.orEmpty()
@@ -135,7 +146,7 @@ class DrEahmaAssistant @Inject constructor(
         }
         return withDisclaimer(
             summary + relationshipText +
-                "\nVerify pregnancy, sensitivity and the full case before prescribing."
+                "\nConfigured antidote and inimical checks were completed. Verify pregnancy, sensitivity and the full case before prescribing."
         )
     }
 
@@ -280,15 +291,10 @@ class DrEahmaAssistant @Inject constructor(
     }
 
     private fun findRemedy(question: String, remedies: List<RemedyEntity>): RemedyEntity? =
-        remedies.firstOrNull { containsRemedy(question, it) }
+        RemedySeed.find(question, remedies)
 
-    private fun containsRemedy(question: String, remedy: RemedyEntity): Boolean {
-        val normalized = question.lowercase()
-        if (normalized.contains(remedy.name.lowercase())) return true
-        return remedy.aliases.split(',').any { alias ->
-            alias.isNotBlank() && normalized.contains(alias.trim().lowercase())
-        }
-    }
+    private fun containsRemedy(question: String, remedy: RemedyEntity): Boolean =
+        RemedySeed.contains(question, remedy)
 
     private fun extractKeywords(question: String): List<String> {
         val stopWords = setOf(

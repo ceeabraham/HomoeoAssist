@@ -3,6 +3,7 @@ package com.homeoassist
 import com.homeoassist.ai.PrescriptionSafetyInput
 import com.homeoassist.ai.RemedySafetyInfo
 import com.homeoassist.ai.SafetyEngine
+import com.homeoassist.data.repository.RemedySeed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -107,6 +108,41 @@ class SafetyEngineTest {
                 RemedySafetyInfo("B")
             )
         )
+        assertTrue(alerts.any { it.contains("Antidote interaction") })
+    }
+
+    @Test
+    fun bryoniaAndRhusToxHaveConfiguredRelationshipReferences() {
+        val remedies = RemedySeed.items.map {
+            RemedySafetyInfo(it.name, it.inimical, it.antidotes, it.complementary, it.followsWell, it.aliases)
+        }
+        val references = SafetyEngine.relationshipReferences(
+            listOf(
+                PrescriptionSafetyInput("Bryonia", ""),
+                PrescriptionSafetyInput("Rhus Tox", "")
+            ),
+            remedies
+        )
+
+        assertTrue(references.any { it.contains("Complementary") })
+        assertTrue(references.any { it.contains("Follows-well") })
+    }
+
+    @Test
+    fun detectsSeedAntidoteAndInimicalBlendWarnings() {
+        val remedies = RemedySeed.withRelationshipReferences(emptyList()).map {
+            RemedySafetyInfo(it.name, it.inimical, it.antidotes, it.complementary, it.followsWell, it.aliases)
+        }
+        val alerts = SafetyEngine.check(
+            listOf(
+                PrescriptionSafetyInput("Sulphur", ""),
+                PrescriptionSafetyInput("Camphor", "")
+            ),
+            null,
+            remedies
+        )
+
+        assertTrue(alerts.any { it.contains("Inimical combination") })
         assertTrue(alerts.any { it.contains("Antidote interaction") })
     }
 
