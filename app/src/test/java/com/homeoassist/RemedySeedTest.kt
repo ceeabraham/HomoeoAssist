@@ -45,6 +45,17 @@ class RemedySeedTest {
     }
 
     @Test
+    fun tamilRemedyAliasesRequireRemedyContext() {
+        val belladonna = RemedySeed.items.first { it.name == "Belladonna" }
+        assertTrue(RemedySeed.contains("பெண் antidotes சொல்", belladonna))
+        assertFalse(RemedySeed.contains("பெண்", belladonna))
+        assertEquals(
+            listOf("Belladonna"),
+            RemedySeed.findAll("பெண் antidotes சொல்", RemedySeed.items).map { it.name }
+        )
+    }
+
+    @Test
     fun uniquePrefixesResolveAndAmbiguousPrefixesStayUnmatched() {
         assertEquals("Belladonna", RemedySeed.find("Bellad", RemedySeed.items)?.name)
         assertEquals("Rhus Tox", RemedySeed.find("Rhu", RemedySeed.items)?.name)

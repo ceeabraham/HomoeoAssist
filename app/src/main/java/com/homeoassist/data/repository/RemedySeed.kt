@@ -132,6 +132,16 @@ object RemedySeed {
 
     private val nonWordRegex = Regex("[^\\p{L}\\p{M}\\p{N}]+")
     private val whitespaceRegex = Regex("\\s+")
+    private val tamilRemedyAliases = mapOf(
+        "belladonna" to listOf("பெல்", "பெண்", "பெல்லடோனா", "பெல்லடொன்னா"),
+        "rhus tox" to listOf("ரஸ்", "ரஷ்", "ரஸ் டாக்", "ரஷ் டாக்"),
+        "sulphur" to listOf("சல்பர்", "சல்ப்", "ஸல்பர்"),
+        "bryonia" to listOf("பிரையோனியா", "பிரயோனியா")
+    )
+    private val remedyContextCues = listOf(
+        "antidote", "inimical", "complementary", "follows well", "blend", "mix", "combine",
+        "interaction", "remedy", "medicine", "மருந்து", "கலக்க", "சேர்க்க", "இணைக்க"
+    )
 
     fun find(question: String, remedies: List<RemedyEntity>): RemedyEntity? =
         findAll(question, remedies).firstOrNull()
@@ -146,10 +156,15 @@ object RemedySeed {
 
     fun contains(question: String, remedy: RemedyEntity): Boolean {
         val normalizedQuestion = " ${normalize(question)} "
-        return (listOf(remedy.name) + remedy.aliases.split(','))
+        val exactMatch = (listOf(remedy.name) + remedy.aliases.split(','))
             .map { normalize(it) }
             .filter { it.isNotBlank() }
             .any { name -> normalizedQuestion.contains(" $name ") }
+        if (exactMatch) return true
+        if (remedyContextCues.none { normalizedQuestion.contains(it) }) return false
+        return tamilRemedyAliases[remedy.name.lowercase()].orEmpty().any { alias ->
+            normalizedQuestion.contains(" ${normalize(alias)} ")
+        }
     }
 
     private fun hasUniquePrefix(question: String, remedy: RemedyEntity, remedies: List<RemedyEntity>): Boolean {
