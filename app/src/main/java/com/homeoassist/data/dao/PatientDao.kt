@@ -30,6 +30,9 @@ interface PatientDao {
     @Query("DELETE FROM patients")
     suspend fun deleteAll()
 
+    @Query("DELETE FROM patients WHERE id = :id")
+    suspend fun deletePatient(id: Long)
+
     @Update
     suspend fun updatePatient(patient: PatientEntity)
 

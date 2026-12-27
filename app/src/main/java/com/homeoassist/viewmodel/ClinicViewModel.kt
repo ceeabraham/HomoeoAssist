@@ -100,6 +100,8 @@ class ClinicViewModel @Inject constructor(
 
     suspend fun getPatient(id: Long): PatientEntity? = patientRepository.getPatient(id)
 
+    suspend fun deletePatient(id: Long) = patientRepository.deletePatient(id)
+
     suspend fun getVisits(patientId: Long) = visitRepository.getVisits(patientId)
 
     suspend fun createVisit(input: VisitInput): Long = visitRepository.createVisit(input)

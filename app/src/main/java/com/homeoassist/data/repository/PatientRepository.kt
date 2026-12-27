@@ -20,6 +20,8 @@ class PatientRepository @Inject constructor(
 
     suspend fun searchPatients(query: String) = dao.searchPatients(query)
 
+    suspend fun deletePatient(id: Long) = dao.deletePatient(id)
+
     suspend fun addPatient(
         name: String,
         gender: String,
