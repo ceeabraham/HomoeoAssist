@@ -222,7 +222,10 @@ class DrEahmaAssistant @Inject constructor(
             throw error
         } catch (error: Exception) {
             Log.e(TAG, "Offline repertory request failed", error)
-            return withDisclaimer("The offline repertory request could not be completed on this device. Your clinical records were not changed. Please try again.")
+            throw DrEahmaRequestException(
+                "The offline repertory request could not be completed on this device. Your clinical records were not changed. Please try again.",
+                error
+            )
         }
         if (result.options.isEmpty()) {
             return withDisclaimer("I could not find a matching repertory reference. Describe the symptoms in your own words, such as headache with nausea, cough since two days, or வயிற்று வலி.")

@@ -64,6 +64,8 @@ class RepertoryQueryTest {
     fun mapsTamilSymptomsAndExcludesUnknownTokens() {
         assertEquals(listOf("stomach", "abdomen", "pain"), RepertoryQuery.terms("வயிற்றில் வலி"))
         assertEquals(listOf("stomach", "abdomen", "pain"), RepertoryQuery.terms("வயிற்றில்"))
+        assertEquals(listOf("stomach", "abdomen", "pain"), RepertoryQuery.terms("வயிற்றுவலி"))
+        assertTrue(RepertoryQuery.isRepertoryRequest("வயிற்றுவலி"))
         assertEquals(listOf("ulcer", "ulceration"), RepertoryQuery.terms("புண்"))
         assertTrue(RepertoryQuery.terms("அறியப்படாத").isEmpty())
     }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -19,12 +20,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.homeoassist.viewmodel.DrEahmaViewModel
 
 @Composable
 fun DrEahmaScreen(viewModel: DrEahmaViewModel, onBack: () -> Unit) {
     val messages by viewModel.messages.collectAsState()
+    val clipboardManager = LocalClipboardManager.current
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -46,10 +50,33 @@ fun DrEahmaScreen(viewModel: DrEahmaViewModel, onBack: () -> Unit) {
             ) {
                 items(messages, key = { it.id }) { message ->
                     Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text(
-                            text = if (message.isUser) "You: ${message.text}" else "Dr. Eahma: ${message.text}",
-                            modifier = Modifier.padding(12.dp)
-                        )
+                        Column {
+                            Text(
+                                text = if (message.isUser) "You: ${message.text}" else "Dr. Eahma: ${message.text}",
+                                modifier = Modifier.padding(12.dp)
+                            )
+                            message.diagnostics?.let { diagnostics ->
+                                Column(modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
+                                    Text(
+                                        text = "Technical details (debug only; chat text is redacted):",
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                    SelectionContainer {
+                                        Text(
+                                            text = diagnostics,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.padding(vertical = 4.dp)
+                                        )
+                                    }
+                                    Button(
+                                        onClick = { clipboardManager.setText(AnnotatedString(diagnostics)) },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Copy diagnostic")
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 if (messages.isEmpty()) {

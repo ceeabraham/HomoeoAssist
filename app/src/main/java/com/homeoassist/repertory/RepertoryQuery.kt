@@ -23,6 +23,7 @@ object RepertoryQuery {
         "அரிப்பு" to listOf("itching", "itch"),
         "வயிற்று" to listOf("stomach", "abdomen"),
         "வயிற்றில்" to listOf("stomach", "abdomen", "pain"),
+        "வயிற்றுவலி" to listOf("stomach", "abdomen", "pain"),
         "புண்" to listOf("ulcer", "ulceration"),
         "ஊறல்" to listOf("ulcer", "sore"),
         "வயிற்றுப்போக்கு" to listOf("diarrhea", "stool"),

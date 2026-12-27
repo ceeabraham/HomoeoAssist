@@ -3,7 +3,10 @@ package com.homeoassist.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.homeoassist.BuildConfig
 import com.homeoassist.ai.DrEahmaAssistant
+import com.homeoassist.ai.DrEahmaErrorDiagnostic
+import com.homeoassist.ai.DrEahmaRequestException
 import com.homeoassist.security.LicenseManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -15,7 +18,8 @@ import javax.inject.Inject
 data class ChatMessage(
     val id: Long,
     val isUser: Boolean,
-    val text: String
+    val text: String,
+    val diagnostics: String? = null
 )
 
 @HiltViewModel
@@ -45,15 +49,23 @@ class DrEahmaViewModel @Inject constructor(
                 _messages.value = _messages.value + ChatMessage(nextId.getAndIncrement(), false, answer)
             } catch (error: CancellationException) {
                 throw error
+            } catch (error: DrEahmaRequestException) {
+                showError(error.userMessage, error, query)
             } catch (error: Exception) {
-                Log.e(TAG, "Dr. Eahma request failed", error)
-                _messages.value = _messages.value + ChatMessage(
-                    nextId.getAndIncrement(),
-                    false,
-                    "I could not complete that request on this device. Please try again."
-                )
+                showError("I could not complete that request on this device. Please try again.", error, query)
             }
         }
+    }
+
+    private fun showError(message: String, error: Exception, query: String) {
+        Log.e(TAG, "Dr. Eahma request failed", error)
+        val diagnostics = if (BuildConfig.DEBUG) DrEahmaErrorDiagnostic.from(error, query) else null
+        _messages.value = _messages.value + ChatMessage(
+            nextId.getAndIncrement(),
+            false,
+            message,
+            diagnostics
+        )
     }
 
     private companion object {
